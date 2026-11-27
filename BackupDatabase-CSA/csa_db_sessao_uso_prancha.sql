@@ -1,0 +1,60 @@
+CREATE DATABASE  IF NOT EXISTS `csa_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `csa_db`;
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+--
+-- Host: localhost    Database: csa_db
+-- ------------------------------------------------------
+-- Server version	8.0.46
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `sessao_uso_prancha`
+--
+
+DROP TABLE IF EXISTS `sessao_uso_prancha`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sessao_uso_prancha` (
+  `Id_sessao` int NOT NULL AUTO_INCREMENT,
+  `idAluno` int NOT NULL,
+  `idPrancha` int NOT NULL,
+  `Data_hora_inicio` datetime NOT NULL,
+  `Data_hora_fim` datetime NOT NULL,
+  PRIMARY KEY (`Id_sessao`),
+  KEY `fk_sessao_aluno` (`idAluno`),
+  KEY `fk_sessao_prancha` (`idPrancha`),
+  CONSTRAINT `fk_sessao_aluno` FOREIGN KEY (`idAluno`) REFERENCES `aluno` (`Id_aluno`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sessao_prancha` FOREIGN KEY (`idPrancha`) REFERENCES `pranchas` (`Id_prancha`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sessao_uso_prancha`
+--
+
+LOCK TABLES `sessao_uso_prancha` WRITE;
+/*!40000 ALTER TABLE `sessao_uso_prancha` DISABLE KEYS */;
+INSERT INTO `sessao_uso_prancha` VALUES (12,7,5,'2026-11-14 16:16:29','2026-11-14 16:31:29'),(13,7,5,'2026-11-14 16:16:33','2026-11-14 16:31:33'),(14,7,5,'2026-11-14 16:16:40','2026-11-14 16:31:40'),(15,7,5,'2026-11-14 16:16:46','2026-11-14 16:31:46'),(16,7,5,'2026-11-14 16:16:47','2026-11-14 16:31:47'),(17,7,5,'2026-11-14 16:16:47','2026-11-14 16:31:47'),(18,7,5,'2026-11-14 16:16:48','2026-11-14 16:31:48'),(19,7,5,'2026-11-14 16:16:48','2026-11-14 16:31:48'),(20,7,5,'2026-11-14 16:16:48','2026-11-14 16:31:48'),(21,7,5,'2026-11-14 16:16:48','2026-11-14 16:31:48'),(22,7,5,'2026-11-14 16:16:48','2026-11-14 16:31:48'),(23,7,5,'2026-11-14 16:16:49','2026-11-14 16:31:49'),(24,7,5,'2026-11-14 16:16:49','2026-11-14 16:31:49'),(25,7,5,'2026-11-14 16:16:49','2026-11-14 16:31:49'),(26,7,5,'2026-11-14 16:16:50','2026-11-14 16:31:50'),(27,7,5,'2026-11-14 16:16:50','2026-11-14 16:31:50'),(28,7,5,'2026-11-14 16:16:50','2026-11-14 16:31:50'),(29,7,5,'2026-11-14 16:16:50','2026-11-14 16:31:50'),(30,7,5,'2026-11-14 16:16:51','2026-11-14 16:31:51');
+/*!40000 ALTER TABLE `sessao_uso_prancha` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-11-16 22:12:10

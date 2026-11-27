@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplicação CSA — Comunicação Suplementar e Alternativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0D9488;--teal-d:#0F766E;--teal-l:#CCFBF1;--teal-m:#99F6E4;
+  --coral:#F97316;--coral-l:#FFF7ED;--blue:#3B82F6;--blue-l:#EFF6FF;
+  --rose:#F43F5E;--rose-l:#FFF1F2;--amber:#F59E0B;--amber-l:#FFFBEB;
+  --violet:#8B5CF6;--violet-l:#F5F3FF;
+  --bg:#F1F5F4;--surface:#FFFFFF;--surface2:#F8FAFA;
+  --border:#E2ECEA;--border-d:#C8D8D4;
+  --text:#0D1F1C;--text2:#2D4A45;--text3:#6B8F89;--text4:#A8C4BF;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:22px;--r-f:9999px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 14px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --sh-lg:0 8px 28px rgba(0,0,0,.10),0 4px 8px rgba(0,0,0,.05);
+  --fh:'Plus Jakarta Sans',sans-serif;--fb:'DM Sans',sans-serif;
+}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;padding:1.25rem}
+.wf{max-width:520px;margin:0 auto;transition:max-width .22s ease}
+.wf.wide{max-width:860px}
+.screen{display:none;animation:up .2s ease}.screen.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.device{background:var(--surface);border-radius:var(--r-xl);border:2px solid var(--border-d);overflow:hidden;box-shadow:var(--sh-lg)}
+.topbar{height:52px;background:linear-gradient(135deg,var(--teal-d),var(--teal));display:flex;align-items:center;padding:0 14px;gap:10px;position:relative;overflow:hidden}
+.topbar::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.tb-title{color:#fff;font-family:var(--fh);font-size:14px;font-weight:700;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-btn{width:32px;height:32px;border-radius:var(--r-md);background:rgba(255,255,255,.15);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .14s;flex-shrink:0}
+.tb-btn:hover{background:rgba(255,255,255,.25)}.tb-btn i{color:#fff;font-size:16px}
+.sync-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--surface2);border-bottom:1.5px solid var(--border);font-size:10.5px;font-weight:700;color:var(--text3)}
+.sync-status{display:flex;align-items:center;gap:6px}
+.sync-btn{border:1px solid var(--border);background:var(--surface);color:var(--teal-d);font-family:var(--fb);font-size:10px;font-weight:800;padding:3px 8px;border-radius:var(--r-f);cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .14s}
+.sync-btn:hover{background:var(--teal-l);border-color:var(--teal-m)}
+/* Banner de Pré-visualização "Como o aluno vê" */
+.preview-banner{background:var(--violet-l);border-bottom:1.5px solid #DDD6FE;padding:9px 14px;display:none;align-items:center;justify-content:space-between;gap:10px}
+.preview-banner.on{display:flex}
+.preview-banner-text{font-size:11.5px;font-weight:700;color:#5B21B6;display:flex;align-items:center;gap:6px}
+.preview-back-btn{border:1.5px solid #C4B5FD;background:#fff;color:#5B21B6;font-family:var(--fb);font-size:11px;font-weight:800;padding:5px 11px;border-radius:var(--r-md);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.preview-back-btn:hover{background:#EDE9FE}
+/* drawer */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:100;opacity:0;pointer-events:none;transition:opacity .22s}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--surface);z-index:101;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:var(--sh-lg);display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{background:linear-gradient(135deg,var(--teal-d),var(--teal));padding:24px 18px 18px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
+.drawer-head::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.07)}
+.drawer-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:15px;font-weight:800;color:#fff;flex-shrink:0}
+.drawer-name{color:#fff;font-family:var(--fh);font-size:14px;font-weight:700}
+.drawer-role{color:rgba(255,255,255,.72);font-size:11px;font-weight:500;margin-top:2px}
+.drawer-body{flex:1;overflow-y:auto;padding:8px 0}
+.drawer-section{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text4);padding:12px 18px 4px}
+.drawer-item{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;transition:background .12s}
+.drawer-item:hover{background:var(--surface2)}.drawer-item.active{background:var(--teal-l)}
+.drawer-item i{font-size:18px;color:var(--text3);width:22px;text-align:center;flex-shrink:0}
+.drawer-item.active i{color:var(--teal-d)}
+.drawer-item-t{font-size:13px;font-weight:600;color:var(--text2)}
+.drawer-item.active .drawer-item-t{color:var(--teal-d);font-weight:700}
+.drawer-item-badge{margin-left:auto;font-size:9px;font-weight:800;padding:2px 7px;border-radius:var(--r-f);background:var(--teal-l);color:var(--teal-d)}
+.drawer-foot{padding:14px 18px;border-top:1.5px solid var(--border)}
+.drawer-logout{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-md);cursor:pointer;transition:all .14s;border:1.5px solid var(--border);background:var(--surface2)}
+.drawer-logout:hover{background:var(--rose-l);border-color:var(--rose)}
+.drawer-logout i{font-size:17px;color:var(--text3)}.drawer-logout:hover i{color:var(--rose)}
+.drawer-logout span{font-size:12.5px;font-weight:700;color:var(--text2)}.drawer-logout:hover span{color:var(--rose)}
+/* common */
+.sl{font-family:var(--fh);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:10px 14px 5px;display:flex;align-items:center;justify-content:space-between}
+.lr{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.lr:hover{background:var(--surface2)}
+.ri{width:38px;height:38px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}.ri i{font-size:18px}
+.rt{flex:1;min-width:0}.rt-t{font-size:13px;font-weight:700;color:var(--text)}.rt-s{font-size:11px;color:var(--text3);margin-top:1px}
+.rc{color:var(--text4);font-size:14px}
+.badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:var(--r-f);letter-spacing:.02em;flex-shrink:0}
+.bg-teal{background:var(--teal-l);color:var(--teal-d)}.bg-amber{background:var(--amber-l);color:#92400E}
+.bg-violet{background:var(--violet-l);color:#5B21B6}.bg-rose{background:var(--rose-l);color:#BE123C}
+.bg-blue{background:var(--blue-l);color:#1D4ED8}.bg-gray{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px}
+.sc{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:10px 8px;text-align:center}
+.sn{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--teal-d);line-height:1}.sl2{font-size:10px;font-weight:700;color:var(--text3);margin-top:3px}
+.btn{width:calc(100% - 28px);margin:0 14px;height:44px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;font-family:var(--fb);font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 14px rgba(13,148,136,.28);transition:transform .14s,box-shadow .14s;letter-spacing:.01em}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(13,148,136,.38)}.btn i{font-size:16px}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-alt{background:linear-gradient(135deg,var(--blue),#2563EB);box-shadow:0 4px 14px rgba(59,130,246,.25)}.btn-alt:hover{box-shadow:0 6px 18px rgba(59,130,246,.35)}
+.ghost{border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-family:var(--fb);font-size:12px;font-weight:700;padding:7px 13px;border-radius:var(--r-md);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .14s}
+.ghost:hover{border-color:var(--teal-m);color:var(--teal-d);background:var(--teal-l)}.ghost i{font-size:13px}
+.fg{margin:0 14px 11px;display:flex;flex-direction:column;gap:5px}.fl{font-size:11px;font-weight:800;color:var(--text2);letter-spacing:.02em}
+.fi{height:38px;border:1.5px solid var(--border);border-radius:var(--r-md);padding:0 12px;font-family:var(--fb);font-size:13px;font-weight:500;color:var(--text);background:var(--surface2);outline:none;transition:border-color .14s,box-shadow .14s;width:100%}
+.fi:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.11);background:var(--surface)}
+.alert{margin:6px 14px;padding:10px 12px;border-radius:var(--r-md);font-size:11.5px;font-weight:600;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.al-amber{background:var(--amber-l);color:#92400E;border:1px solid #FDE68A}
+.al-teal{background:var(--teal-l);color:var(--teal-d);border:1px solid var(--teal-m)}
+.al-blue{background:var(--blue-l);color:#1E40AF;border:1px solid #BFDBFE}.alert i{font-size:15px;margin-top:1px;flex-shrink:0}
+.catbar{display:flex;gap:7px;padding:10px 14px;overflow-x:auto;border-bottom:1.5px solid var(--border);background:var(--surface2);scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;font-family:var(--fb);font-size:11.5px;font-weight:700;padding:5px 13px;border-radius:var(--r-f);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .14s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chip:hover:not(.sel){border-color:var(--teal-m);color:var(--teal-d)}
+.chip.sel{background:var(--teal);border-color:var(--teal-d);color:#fff;box-shadow:0 2px 6px rgba(13,148,136,.25)}
+.ttsbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1.5px solid var(--border)}
+.tts-bubble{flex:1;min-height:34px;border:1.5px solid var(--border);border-radius:var(--r-f);padding:6px 14px;font-size:12px;font-weight:600;color:var(--text3);background:var(--surface2);display:flex;align-items:center;transition:all .18s}
+.tts-bubble.lit{border-color:var(--teal-m);color:var(--text);background:var(--teal-l)}
+.tts-play{width:38px;height:38px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(13,148,136,.32);transition:transform .14s;flex-shrink:0}
+.tts-play:hover{transform:scale(1.08)}.tts-play i{color:#fff;font-size:17px}
+.tts-play.muted{background:var(--text4);box-shadow:none}
+.tts-clr{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0}
+.tts-clr:hover{background:var(--rose-l);border-color:var(--rose)}.tts-clr i{color:var(--text3);font-size:15px}
+/* Grade de Pictogramas adaptável ao tamanho Médio / Grande / Extra */
+.symgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px}
+.symgrid.size-medio{grid-template-columns:repeat(4,1fr)}
+.symgrid.size-grande{grid-template-columns:repeat(3,1fr);gap:10px}
+.symgrid.size-extra{grid-template-columns:repeat(2,1fr);gap:12px}
+.sym{border:2px solid var(--border);border-radius:var(--r-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 8px;gap:6px;cursor:pointer;background:var(--surface2);transition:all .15s;min-height:84px;user-select:none}
+.symgrid.size-grande .sym{min-height:110px;padding:14px 8px}
+.symgrid.size-extra .sym{min-height:145px;padding:18px 10px}
+.sym:hover{border-color:var(--teal-m);transform:translateY(-2px);box-shadow:var(--sh-md)}
+.sym.sel{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px var(--teal-m)}
+.sym-img{width:42px;height:42px;object-fit:contain;border-radius:var(--r-sm)}
+.symgrid.size-grande .sym-img{width:60px;height:60px}
+.symgrid.size-extra .sym-img{width:84px;height:84px}
+.sym-placeholder{width:40px;height:40px;border-radius:var(--r-md);background:var(--surface);border:1px dashed var(--border-d);display:flex;align-items:center;justify-content:center;color:var(--teal-d)}
+.symgrid.size-grande .sym-placeholder{width:56px;height:56px}
+.symgrid.size-extra .sym-placeholder{width:76px;height:76px}
+.sym-placeholder i{font-size:20px}
+.symgrid.size-grande .sym-placeholder i{font-size:26px}
+.symgrid.size-extra .sym-placeholder i{font-size:34px}
+.sym-lb{font-size:10.5px;font-weight:700;text-align:center;color:var(--text2);line-height:1.2}
+.symgrid.size-grande .sym-lb{font-size:12px}
+.symgrid.size-extra .sym-lb{font-size:14px}
+.sym.sel .sym-lb{color:var(--teal-d)}
+.sym-hint{padding:8px 14px 12px;text-align:center;font-size:10px;font-weight:700;color:var(--text4);letter-spacing:.03em;background:var(--surface2);border-top:1.5px solid var(--border)}
+/* Painel da Turma: Coluna Esquerda (Retângulos de Alunos) + Coluna Direita (Configuração de Prancha do Dia) */
+.turma-split{display:grid;grid-template-columns:280px 1fr;min-height:420px;border-top:1px solid var(--border)}
+@media (max-width:680px){.turma-split{grid-template-columns:1fr}}
+.turma-left{border-right:1.5px solid var(--border);background:var(--surface2);padding:12px;display:flex;flex-direction:column;gap:8px}
+.student-rect{border:2px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:11px 12px;cursor:pointer;transition:all .14s;display:flex;align-items:center;gap:10px}
+.student-rect:hover{border-color:var(--teal-m);transform:translateY(-1px);box-shadow:var(--sh-sm)}
+.student-rect.active{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px var(--teal-m)}
+.student-rect-info{flex:1;min-width:0}
+.student-rect-name{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.student-rect-meta{font-size:10.5px;color:var(--text3);margin-top:2px;font-weight:600}
+.student-rect-count{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:5px 8px;text-align:center;flex-shrink:0}
+.student-rect.active .student-rect-count{background:var(--surface);border-color:var(--teal-m)}
+.student-rect-count strong{display:block;font-family:var(--fh);font-size:14px;font-weight:800;color:var(--teal-d);line-height:1}
+.student-rect-count span{font-size:9px;font-weight:700;color:var(--text3)}
+.turma-right{padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:14px}
+.cfg-box{border:1.5px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;background:var(--surface2)}
+.cfg-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.size-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.size-opt{border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:9px 8px;text-align:center;cursor:pointer;transition:all .14s}
+.size-opt:hover{border-color:var(--teal-m)}
+.size-opt.active{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d);box-shadow:0 0 0 2px var(--teal-m)}
+.size-opt strong{display:block;font-size:12px;font-weight:800}
+.size-opt span{font-size:9.5px;color:var(--text3);font-weight:600}
+.voice-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;transition:all .14s}
+.voice-toggle.active{border-color:var(--teal);background:var(--teal-l)}
+.voice-toggle-pill{padding:4px 10px;border-radius:var(--r-f);font-size:10.5px;font-weight:800;background:var(--border);color:var(--text2)}
+.voice-toggle.active .voice-toggle-pill{background:var(--teal);color:#fff}
+/* Seletor de Pictogramas no Popup Criar Prancha */
+.pic-selector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:4px 14px 10px;max-height:240px;overflow-y:auto}
+.pic-pick{border:1.5px solid var(--border);border-radius:var(--r-md);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:var(--surface2);transition:all .12s;text-align:center}
+.pic-pick:hover{border-color:var(--teal-m)}
+.pic-pick.picked{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 2px var(--teal-m)}
+.pic-pick img{width:32px;height:32px;object-fit:contain}
+.pic-pick i{font-size:18px;color:var(--teal-d)}
+.pic-pick-lb{font-size:10.5px;font-weight:700;color:var(--text)}
+.pic-pick-cat{font-size:9px;color:var(--text3);font-weight:600}
+/* Gráficos e outros */
+.chart{padding:2px 14px 12px}.crow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.clbl{font-size:11px;font-weight:700;color:var(--text2);width:76px;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbg{flex:1;height:13px;background:var(--surface2);border-radius:var(--r-f);overflow:hidden;border:1px solid var(--border)}
+.cfill{height:100%;border-radius:var(--r-f);transition:width .3s ease}.cval{font-size:11px;font-weight:800;color:var(--text2);width:26px;flex-shrink:0}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:13px;font-weight:800;flex-shrink:0}
+.pcard{margin:6px 14px;border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);transition:all .15s}
+.pcard:hover{border-color:var(--teal-m);box-shadow:var(--sh-md)}.pcard.active-board{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-m)}
+.pcard-head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.pcard-body{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap}
+.pcard-sym{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:5px 9px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text2)}
+.pcard-sym img{width:18px;height:18px;object-fit:contain;border-radius:3px}
+.pcard-sym i{font-size:14px;color:var(--teal-d)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 14px 10px}
+.mc{border:1.5px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface2)}
+.mc-t{font-size:11.5px;font-weight:700;color:var(--text)}.mc-s{font-size:10.5px;color:var(--text3);margin-top:3px}.mc-f{margin-top:8px}
+.pdfprev{margin:0 14px;border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.pdfprev-h{background:var(--surface2);padding:8px 12px;font-size:10.5px;font-weight:800;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center}
+.pdfgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.pdfsym{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pdfsym img{width:36px;height:36px;object-fit:contain}
+.pdfsym i{font-size:22px;color:var(--teal-d)}
+.pdfsym p{font-size:9.5px;font-weight:700;color:var(--text2)}
+.report-row{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--border);font-size:12px}
+.report-label{font-weight:700;color:var(--text2)}.report-val{font-weight:800;color:var(--teal-d)}
+.lhero{background:linear-gradient(150deg,var(--teal-d) 0%,var(--teal) 55%,#2DD4BF 100%);padding:28px 20px 22px;text-align:center;position:relative;overflow:hidden}
+.lhero::before{content:'';position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07)}
+.lhero::after{content:'';position:absolute;bottom:-20px;left:-20px;width:75px;height:75px;border-radius:50%;background:rgba(255,255,255,.05)}
+.llogo{width:52px;height:52px;border-radius:var(--r-lg);background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.llogo i{color:#fff;font-size:26px}.ltitle{font-family:var(--fh);font-size:18px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.lsub{font-size:11px;font-weight:500;color:rgba(255,255,255,.72);margin-top:3px}
+.sec-banner{margin:12px 14px;border:1.5px solid #BFDBFE;border-radius:var(--r-lg);padding:12px;background:var(--blue-l);display:flex;gap:10px;align-items:flex-start}
+.sec-banner i{font-size:22px;color:var(--blue);flex-shrink:0;margin-top:2px}
+.sec-banner-t{font-size:12px;font-weight:700;color:#1E40AF}.sec-banner-s{font-size:11px;color:#3B82F6;margin-top:2px;font-weight:500}
+.div{height:1.5px;background:var(--border)}.sp{height:10px}.sp-sm{height:6px}.sp-lg{height:16px}
+.dev-foot{padding:8px 14px 12px;text-align:center;font-size:10px;font-weight:700;color:var(--text4);letter-spacing:.04em;background:var(--surface2);border-top:1.5px solid var(--border)}
+.live-dot{width:8px;height:8px;background:#22C55E;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px #BBF7D0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px #BBF7D0}50%{box-shadow:0 0 0 5px rgba(34,197,94,.15)}}
+/* demo chips */
+.demo-chip{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface2);cursor:pointer;transition:all .14s;margin:0 14px 7px}
+.demo-chip:hover{border-color:var(--teal-m);background:var(--teal-l)}.demo-chip.active{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px var(--teal-m)}
+.demo-chip-ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--fh);font-size:12px;font-weight:800}
+.demo-chip-info{flex:1;min-width:0}
+.demo-chip-name{font-size:12.5px;font-weight:700;color:var(--text)}.demo-chip-role{font-size:11px;color:var(--text3);margin-top:1px}
+.demo-chip-creds{font-size:10px;font-weight:600;color:var(--teal-d);margin-top:2px}
+.empty-box{margin:10px 14px;padding:18px 14px;border:1.5px dashed var(--border-d);border-radius:var(--r-lg);background:var(--surface2);text-align:center;color:var(--text3);font-size:12px;font-weight:600;line-height:1.5}
+/* Modal & Toast */
+.modal-backdrop{position:fixed;inset:0;background:rgba(13,31,28,.48);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-card{background:var(--surface);border-radius:var(--r-xl);border:2px solid var(--border-d);max-width:460px;width:100%;overflow:hidden;box-shadow:var(--sh-lg);animation:up .18s ease}
+.modal-head{background:linear-gradient(135deg,var(--teal-d),var(--teal));color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;font-family:var(--fh);font-size:14px;font-weight:700}
+.modal-body{padding:14px 0 6px;max-height:75vh;overflow-y:auto}
+.modal-foot{padding:10px 14px 14px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--r-f);font-size:12px;font-weight:700;box-shadow:var(--sh-lg);z-index:300;opacity:0;pointer-events:none;transition:all .22s;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Painel de Consultas SQL (MySQL) */
+.sql-card{margin:10px 14px;border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);box-shadow:var(--sh-sm)}
+.sql-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--surface2);border-bottom:1.5px solid var(--border);flex-wrap:wrap}
+.sql-card-title{font-family:var(--fh);font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px}
+.sql-code-box{background:#0F172A;color:#E2E8F0;padding:12px 14px;font-family:'Consolas','Courier New',monospace;font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre;border-bottom:1.5px solid var(--border)}
+.sql-table-wrap{overflow-x:auto;max-width:100%}
+.sql-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.sql-table th{background:var(--teal-l);color:var(--teal-d);font-family:var(--fh);font-weight:800;text-align:left;padding:8px 11px;border-bottom:1.5px solid var(--teal-m);white-space:nowrap}
+.sql-table td{padding:8px 11px;border-bottom:1px solid var(--border);color:var(--text2);font-weight:600;white-space:nowrap}
+.sql-table tr:nth-child(even) td{background:var(--surface2)}
+.sql-table tr:hover td{background:#F0FDFA}
+@media print {
+  body{background:#fff;padding:0}
+  .wf{max-width:100%}
+  .topbar,.sync-bar,.btn,.ghost,.catbar,.ttsbar,.sym-hint,.dev-foot,.alert,.sl,.two-col{display:none !important}
+  .device{border:none;box-shadow:none}
+  .pdfprev{border:none;margin:0}
+  .pdfsym{padding:20px 10px;border:2px solid #000}
+  .pdfsym img{width:64px;height:64px}
+  .pdfsym p{font-size:15px;margin-top:8px;color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wf" id="wf-root">
+
+<!-- TOAST DE FEEDBACK -->
+<div class="toast" id="toast"><i class="ti ti-circle-check" style="color:#2DD4BF;font-size:16px"></i><span id="toast-msg">Dados sincronizados!</span></div>
+
+<!-- MODAL MULTIUSO -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span id="modal-title">Detalhes</span>
+      <button class="tb-btn" onclick="closeModal()" style="width:28px;height:28px"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-avatar" id="drawer-avatar">?</div>
+    <div>
+      <div class="drawer-name" id="drawer-name">-</div>
+      <div class="drawer-role" id="drawer-role">-</div>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot">
+    <div class="drawer-logout" onclick="logout()">
+      <i class="ti ti-logout"></i><span>Sair da conta</span>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 1 — LOGIN -->
+<div id="screen-login" class="screen on">
+  <div class="device">
+    <div class="lhero">
+      <div class="llogo"><i class="ti ti-message-circle-2"></i></div>
+      <p class="ltitle">Aplicação CSA</p>
+      <p class="lsub">Comunicação Suplementar e Alternativa</p>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-status">
+        <span class="live-dot" id="sync-dot"></span>
+        <span id="sync-status-text">Conectando ao servidor...</span>
+      </div>
+      <button class="sync-btn" onclick="syncData(true)"><i class="ti ti-refresh"></i> Atualizar</button>
+    </div>
+    <div class="sec-banner">
+      <i class="ti ti-building-bank"></i>
+      <div>
+        <div class="sec-banner-t">Conta criada pela Secretaria Escolar</div>
+        <div class="sec-banner-s">Selecione sua conta abaixo e digite sua senha pessoal para entrar.</div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">E-mail institucional ou Nome</label>
+      <input class="fi" id="login-email" type="text" placeholder="usuario@escola.edu.br">
+    </div>
+    <div class="fg">
+      <label class="fl">Senha</label>
+      <input class="fi" id="login-senha" type="password" placeholder="Digite sua senha">
+    </div>
+    <div id="login-erro" style="display:none" class="alert al-amber">
+      <i class="ti ti-alert-triangle"></i>
+      <span id="login-erro-msg">Credenciais inválidas.</span>
+    </div>
+    <div style="text-align:right;padding:0 14px 12px">
+      <span style="font-size:11.5px;font-weight:700;color:var(--teal);cursor:pointer" onclick="openForgotModal()">Esqueci minha senha &rarr;</span>
+    </div>
+    <div style="height:1px;background:var(--border);margin:0 14px 10px"></div>
+    <div style="padding:0 14px 6px;display:flex;align-items:center;justify-content:space-between">
+      <p style="font-size:10px;font-weight:800;color:var(--text4);text-transform:uppercase;letter-spacing:.07em">Contas cadastradas no banco — clique para selecionar</p>
+      <span id="login-count-badge" class="badge bg-teal" style="font-size:9px">0 alunos · 0 professores</span>
+    </div>
+    <div id="demo-chips-container" style="max-height:230px;overflow-y:auto;padding-bottom:4px"></div>
+    <div class="sp"></div>
+    <button class="btn" onclick="doLogin()"><i class="ti ti-login"></i> Entrar</button>
+    <div style="text-align:center;margin:10px 14px 0">
+      <button class="ghost" style="width:100%;justify-content:center" onclick="go('consultas-sql')"><i class="ti ti-database-search"></i> Ver Painel das 20 Consultas SQL (MySQL)</button>
+    </div>
+    <div class="sp-lg"></div>
+    <div class="dev-foot">Banco MySQL (csa_db) · LGPD · WCAG 2.1 AA</div>
+  </div>
+</div>
+
+<!-- TELA 2 — PRANCHA DO ALUNO (E PRÉ-VISUALIZAÇÃO DO PROFESSOR) -->
+<div id="screen-prancha" class="screen">
+  <div class="device">
+    <div class="preview-banner" id="preview-banner">
+      <div class="preview-banner-text">
+        <i class="ti ti-eye"></i>
+        <span id="preview-banner-label">Visualizando como o aluno vê</span>
+      </div>
+      <button class="preview-back-btn" onclick="exitStudentPreview()"><i class="ti ti-arrow-left"></i> Voltar ao Painel da Turma</button>
+    </div>
+    <div class="topbar">
+      <button class="tb-btn" onclick="openDrawer()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+      <span class="tb-title" id="aluno-greeting">Olá</span>
+      <button class="tb-btn" onclick="syncData(true)" title="Atualizar prancha" aria-label="Atualizar"><i class="ti ti-refresh"></i></button>
+      <button class="tb-btn" onclick="logout()" aria-label="Sair"><i class="ti ti-logout"></i></button>
+    </div>
+    <div style="padding:10px 14px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="live-dot"></span>
+        <span style="font-size:11.5px;font-weight:700;color:var(--teal-d)" id="aluno-active-board">Prancha ativa: Nenhuma</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="badge bg-blue" id="aluno-size-badge">Cartões: Médio</span>
+        <span class="badge bg-teal" id="aluno-voice-badge">Voz: Ativada</span>
+        <span class="badge bg-teal" id="aluno-interacoes-badge">0 usos hoje</span>
+      </div>
+    </div>
+    <div class="catbar" role="tablist" id="aluno-catbar"></div>
+    <div class="ttsbar">
+      <div class="tts-bubble" id="bubble" aria-live="polite">Selecione um pictograma...</div>
+      <button class="tts-play" id="tts-play-btn" onclick="playTTS()" title="Reproduzir voz" aria-label="Falar"><i class="ti ti-volume"></i></button>
+      <button class="tts-clr" onclick="clearSel()" title="Limpar seleção" aria-label="Limpar"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="symgrid-wrapper">
+      <div class="symgrid" id="symgrid" role="list"></div>
+    </div>
+    <div class="sym-hint" id="aluno-sym-hint">Toque em um pictograma e aperte <i class="ti ti-volume"></i> para ouvir</div>
+  </div>
+</div>
+
+<!-- TELA 3 — PAINEL PROFESSOR -->
+<div id="screen-painel" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="openDrawer()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+      <span class="tb-title" id="prof-greeting">Bom dia</span>
+      <button class="tb-btn" onclick="syncData(true)" title="Atualizar dados"><i class="ti ti-refresh"></i></button>
+      <button class="tb-btn" onclick="openConfigModal()" aria-label="Configurações"><i class="ti ti-settings"></i></button>
+    </div>
+    <div style="margin:12px 14px 4px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:12px 14px;display:flex;align-items:center;gap:10px">
+      <div style="width:40px;height:40px;border-radius:var(--r-md);background:var(--teal-l);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="ti ti-door" style="font-size:20px;color:var(--teal-d)"></i>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:800;color:var(--text)" id="prof-turma-title">Turma 3A — Ensino Fundamental I</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:1px" id="prof-cargo-sub">Dados sincronizados pela secretaria escolar</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="sc"><div class="sn" id="stat-alunos">0</div><div class="sl2" id="stat-alunos-lbl">Alunos CSA</div></div>
+      <div class="sc"><div class="sn" id="stat-pranchas">0</div><div class="sl2" id="stat-pranchas-lbl">Pranchas criadas</div></div>
+      <div class="sc"><div class="sn" id="stat-interacoes">0</div><div class="sl2" id="stat-interacoes-lbl">Interações hoje</div></div>
+    </div>
+    <div class="alert al-teal">
+      <i class="ti ti-circle-check"></i>
+      <span id="prof-active-alert">Nenhuma prancha ativa no momento.</span>
+    </div>
+    <div class="sl">Acesso rápido</div>
+    <div class="lr" onclick="go('turma')">
+      <div class="ri" style="background:var(--teal-l)"><i class="ti ti-users" style="color:var(--teal-d)"></i></div>
+      <div class="rt"><div class="rt-t">Painel da turma</div><div class="rt-s" id="painel-turma-sub">Alunos, interações do dia e configuração da Prancha do Dia</div></div>
+      <i class="ti ti-chevron-right rc"></i>
+    </div>
+    <div class="lr" onclick="go('pranchas-admin')">
+      <div class="ri" style="background:var(--violet-l)"><i class="ti ti-template" style="color:var(--violet)"></i></div>
+      <div class="rt"><div class="rt-t">Gerenciar pranchas</div><div class="rt-s">Criar pranchas com os pictogramas do banco e vinculá-las aos alunos</div></div>
+      <i class="ti ti-chevron-right rc"></i>
+    </div>
+    <div class="lr" onclick="go('historico')">
+      <div class="ri" style="background:var(--amber-l)"><i class="ti ti-chart-bar" style="color:var(--amber)"></i></div>
+      <div class="rt"><div class="rt-t">Histórico de interações</div><div class="rt-s">Ver o uso por aluno e por pictograma</div></div>
+      <i class="ti ti-chevron-right rc"></i>
+    </div>
+    <div class="lr" onclick="go('consultas-sql')">
+      <div class="ri" style="background:var(--blue-l)"><i class="ti ti-database-search" style="color:var(--blue)"></i></div>
+      <div class="rt"><div class="rt-t">Consultas SQL (MySQL — 20 Consultas)</div><div class="rt-s">Executar e visualizar as 20 consultas analíticas e operacionais no banco csa_db</div></div>
+      <span class="badge bg-blue">20 SQL</span>
+    </div>
+    <div class="lr" onclick="go('exportar')">
+      <div class="ri" style="background:var(--rose-l)"><i class="ti ti-file-export" style="color:var(--rose)"></i></div>
+      <div class="rt"><div class="rt-t">Exportar prancha em PDF</div><div class="rt-s">Imprimir para uso físico em sala</div></div>
+      <i class="ti ti-chevron-right rc"></i>
+    </div>
+    <div class="sp"></div>
+    <div class="dev-foot">v1.0 · WCAG 2.1 AA · Em conformidade com a LGPD</div>
+  </div>
+</div>
+
+<!-- TELA 4 — PAINEL DA TURMA (COLUNA ESQUERDA: RETÂNGULOS DE ALUNOS | COLUNA DIREITA: CONFIGURAR PRANCHA DO DIA) -->
+<div id="screen-turma" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go('painel')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title" id="turma-header-title">Painel da Turma</span>
+      <button class="tb-btn" onclick="openNovoAlunoModal()" title="Cadastrar Aluno" aria-label="Adicionar Aluno"><i class="ti ti-user-plus"></i></button>
+      <button class="tb-btn" onclick="openDrawer()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    </div>
+    <div class="catbar" id="turma-filter-bar">
+      <div class="chip sel" onclick="setTurmaFilter(this,'minha')">Minha Turma</div>
+      <div class="chip" onclick="setTurmaFilter(this,'todas')">Todas as Turmas</div>
+      <div class="chip" onclick="setTurmaFilter(this,'3A')">Turma 3A</div>
+      <div class="chip" onclick="setTurmaFilter(this,'3B')">Turma 3B</div>
+      <button class="ghost" onclick="openNovoAlunoModal()" style="margin-left:auto;padding:4px 10px;font-size:11px"><i class="ti ti-user-plus"></i> Novo Aluno</button>
+    </div>
+    <div class="turma-split">
+      <!-- Coluna da Esquerda: Alunos em retângulos com número de interações no dia -->
+      <div class="turma-left">
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:2px 4px">
+          Alunos da Turma (clique para configurar)
+        </div>
+        <div id="turma-left-students" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <!-- Coluna da Direita: Configuração da Prancha do Dia do aluno selecionado -->
+      <div class="turma-right" id="turma-right-detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 5 — GERENCIAR PRANCHAS -->
+<div id="screen-pranchas-admin" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go('painel')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title">Pranchas da turma</span>
+      <button class="tb-btn" onclick="openCriarPranchaModal()" title="Criar nova prancha" aria-label="Nova prancha"><i class="ti ti-plus"></i></button>
+    </div>
+    <div class="alert al-teal" style="margin-top:10px">
+      <i class="ti ti-info-circle"></i>
+      <span>Crie pranchas selecionando os pictogramas pré-cadastrados no banco de dados e vincule diretamente a um aluno ou turma.</span>
+    </div>
+    <div id="pranchas-list-container"></div>
+    <div class="sp"></div>
+    <button class="btn" onclick="openCriarPranchaModal()"><i class="ti ti-plus"></i> Criar nova prancha</button>
+    <div style="text-align:center;margin:10px 0 14px">
+      <button class="ghost" onclick="openNovoPictogramaModal('')"><i class="ti ti-photo-plus"></i> Cadastrar novo pictograma no banco</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 6 — HISTÓRICO -->
+<div id="screen-historico" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go('painel')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title" id="hist-topbar-title">Histórico</span>
+      <button class="tb-btn" onclick="go('relatorio')" aria-label="Relatório"><i class="ti ti-file-analytics"></i></button>
+    </div>
+    <div class="catbar" id="hist-student-selector"></div>
+    <div style="padding:10px 14px 6px;display:flex;gap:7px">
+      <button class="ghost hist-period-btn" id="period-hoje" onclick="setHistPeriod('hoje')" style="background:var(--teal-l);border-color:var(--teal-m);color:var(--teal-d)">Hoje</button>
+      <button class="ghost hist-period-btn" id="period-semana" onclick="setHistPeriod('semana')">Semana</button>
+      <button class="ghost hist-period-btn" id="period-mes" onclick="setHistPeriod('mes')">Mês</button>
+    </div>
+    <div class="stats">
+      <div class="sc"><div class="sn" id="hist-stat-total">0</div><div class="sl2" id="hist-stat-total-lbl">Interações</div></div>
+      <div class="sc"><div class="sn" id="hist-stat-unicos">0</div><div class="sl2" id="hist-stat-unicos-lbl">Pictogramas únicos</div></div>
+      <div class="sc"><div class="sn" id="hist-stat-cats">0</div><div class="sl2" id="hist-stat-cats-lbl">Categorias</div></div>
+    </div>
+    <div class="sl"><span>Pictogramas mais usados</span></div>
+    <div class="chart" id="hist-chart-container"></div>
+    <div class="sl"><span>Últimas interações</span></div>
+    <div id="hist-recent-container"></div>
+    <div class="sp"></div>
+    <button class="btn btn-alt" onclick="go('relatorio')"><i class="ti ti-file-analytics"></i> Ver relatório completo</button>
+    <div class="sp-lg"></div>
+  </div>
+</div>
+
+<!-- TELA 7 — RELATÓRIO -->
+<div id="screen-relatorio" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go('historico')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title">Relatório pedagógico</span>
+      <button class="tb-btn" onclick="exportReportCSV()" title="Baixar CSV" aria-label="Exportar"><i class="ti ti-download"></i></button>
+    </div>
+    <div style="margin:12px 14px 8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:12px 14px">
+      <div style="font-size:13px;font-weight:800;color:var(--text)" id="rel-aluno-nome">Nenhum aluno selecionado</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px" id="rel-aluno-sub">-</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:1px" id="rel-data">Período: Hoje</div>
+    </div>
+    <div class="sl">O que será exportado no PDF / CSV</div>
+    <div class="alert al-blue">
+      <i class="ti ti-info-circle"></i>
+      <span>Este relatório serve para reuniões pedagógicas, compartilhamento com o terapeuta e registro histórico.</span>
+    </div>
+    <div class="report-row"><span class="report-label">Nome e turma do aluno</span><span class="report-val" id="rel-val-turma">-</span></div>
+    <div class="report-row"><span class="report-label">Termo de Uso (LGPD)</span><span class="report-val" id="rel-val-lgpd">-</span></div>
+    <div class="report-row"><span class="report-label">Total de interações</span><span class="report-val" id="rel-val-interacoes">0</span></div>
+    <div class="report-row"><span class="report-label">Pictogramas cadastrados</span><span class="report-val" id="rel-val-simbolos">0</span></div>
+    <div class="report-row"><span class="report-label">Prancha atribuída atual</span><span class="report-val" id="rel-val-prancha">Nenhuma</span></div>
+    <div class="report-row"><span class="report-label">Tabela pictograma x horário x frequência</span><span class="report-val">Incluída</span></div>
+    <div class="fg" style="margin-top:10px">
+      <label class="fl">Observações pedagógicas (opcional)</label>
+      <textarea class="fi" id="rel-obs" style="height:72px;padding:10px 12px;resize:none;border-radius:var(--r-md)" placeholder="Ex.: aluno demonstrou progresso na comunicação de necessidades básicas..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 14px 4px">
+      <button class="btn" style="flex:1;margin:0" onclick="window.print()"><i class="ti ti-file-type-pdf"></i> Exportar PDF</button>
+      <button class="btn btn-alt" style="flex:1;margin:0" onclick="exportReportCSV()"><i class="ti ti-table-export"></i> Exportar CSV</button>
+    </div>
+    <div class="sp-lg"></div>
+  </div>
+</div>
+
+<!-- TELA 8 — EXPORTAR PDF -->
+<div id="screen-exportar" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go('painel')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title">Exportar prancha em PDF</span>
+    </div>
+    <div class="alert al-blue" style="margin-top:10px">
+      <i class="ti ti-info-circle"></i>
+      <span>Gera um PDF da prancha com seus pictogramas para <strong>imprimir e usar fisicamente</strong> em sala de aula, fora do aplicativo.</span>
+    </div>
+    <div class="sl">Selecionar prancha</div>
+    <div id="export-boards-radios"></div>
+    <div class="sl">Configurações</div>
+    <div class="two-col">
+      <div class="mc">
+        <div class="mc-t">Tamanho</div>
+        <div class="mc-s" id="pdf-size-label">A4 · Paisagem</div>
+        <div class="mc-f"><button class="ghost" onclick="togglePdfSize()" style="font-size:10.5px;padding:4px 9px">Alterar</button></div>
+      </div>
+      <div class="mc">
+        <div class="mc-t">Colunas</div>
+        <div class="mc-s" id="pdf-cols-label">4 por linha</div>
+        <div class="mc-f"><button class="ghost" onclick="togglePdfCols()" style="font-size:10.5px;padding:4px 9px">Alterar</button></div>
+      </div>
+    </div>
+    <div class="pdfprev">
+      <div class="pdfprev-h">
+        <span><i class="ti ti-eye" style="font-size:11px"></i> Pré-visualização (<span id="pdf-board-name">Nenhuma</span>)</span>
+        <span id="pdf-sym-count">0 pictogramas</span>
+      </div>
+      <div class="pdfgrid" id="pdf-preview-grid"></div>
+    </div>
+    <div class="sp"></div>
+    <button class="btn" onclick="window.print()"><i class="ti ti-file-export"></i> Gerar e baixar PDF</button>
+    <div style="text-align:center;margin:10px 0 14px">
+      <button class="ghost" onclick="window.print()"><i class="ti ti-printer"></i> Imprimir direto</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 9 — PAINEL DAS 20 CONSULTAS SQL (MYSQL) -->
+<div id="screen-consultas-sql" class="screen">
+  <div class="device">
+    <div class="topbar">
+      <button class="tb-btn" onclick="go(currentUser ? (currentUser.role==='aluno'?'prancha':'painel') : 'login')" aria-label="Voltar"><i class="ti ti-arrow-left"></i></button>
+      <span class="tb-title">Banco de Dados MySQL — 20 Consultas Foco</span>
+      <button class="tb-btn" onclick="carregarConsultasMySql(true)" title="Reexecutar Consultas no MySQL"><i class="ti ti-refresh"></i></button>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-status">
+        <span class="live-dot" id="mysql-status-dot"></span>
+        <span id="mysql-status-label">Conectado ao esquema MySQL (csa_db) · 12 Tabelas Relacionais</span>
+      </div>
+      <button class="sync-btn" onclick="carregarConsultasMySql(true)"><i class="ti ti-player-play"></i> Executar Todas (20)</button>
+    </div>
+    <div class="catbar" id="sql-catbar">
+      <div class="chip sel" onclick="filtrarCategoriaSql(this, 'todas')"><i class="ti ti-database"></i> Todas (20)</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Alunos & Turmas')"><i class="ti ti-users"></i> Alunos & Turmas</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Professores & Instituições')"><i class="ti ti-school"></i> Professores & Instituições</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Termos LGPD & Responsáveis')"><i class="ti ti-shield-check"></i> Termos & Responsáveis</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Pictogramas & Pranchas')"><i class="ti ti-layout-grid"></i> Pictogramas & Pranchas</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Sessões & Interações')"><i class="ti ti-click"></i> Sessões & Toques</div>
+      <div class="chip" onclick="filtrarCategoriaSql(this, 'Indicadores & Estatísticas')"><i class="ti ti-chart-pie"></i> Indicadores & Ranking</div>
+    </div>
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <select class="fi" id="sql-query-select" style="flex:1;min-width:240px" onchange="selecionarConsultaIndividual(this.value)">
+        <option value="todas">Exibir todas as consultas da categoria selecionada</option>
+      </select>
+    </div>
+    <div id="sql-queries-container" style="padding-bottom:14px"></div>
+    <div class="dev-foot">MySQL 8.x · database/schema_mysql.sql · MySqlCsaRepository (JDBC)</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:8090' : '';
+
+let STATE = {
+  alunos: [],
+  professores: [],
+  pictogramas: [],
+  pranchas: []
+};
+
+function plural(n, singular, pluralStr) {
+  const num = Number(n) || 0;
+  return `${num} ${num === 1 ? singular : pluralStr}`;
+}
+
+let currentUser = null;
+let previewStudent = null; // Usado quando o professor clica em "Ver como o aluno vai ver essa prancha"
+let sel = [], cat = 'todas';
+let turmaFilter = 'minha';
+let selectedStudentInTurma = null;
+let selectedStudentForHist = null;
+let selectedExportBoard = '';
+let pdfLandscape = true;
+let pdfCols = 4;
+
+function getCategoryIcon(categoria) {
+  const c = (categoria || '').toLowerCase();
+  if (c.includes('animal') || c.includes('animais')) return 'ti-paw';
+  if (c.includes('vogais') || c.includes('consoantes') || c.includes('letras')) return 'ti-alphabet-latin';
+  if (c.includes('número') || c.includes('numero')) return 'ti-numbers';
+  if (c.includes('cor')) return 'ti-palette';
+  if (c.includes('fruta')) return 'ti-apple';
+  if (c.includes('legume')) return 'ti-carrot';
+  if (c.includes('pontuação') || c.includes('pontuacao') || c.includes('caractere')) return 'ti-Forms';
+  if (c.includes('ação') || c.includes('acao')) return 'ti-bolt';
+  if (c.includes('emoção') || c.includes('emocao')) return 'ti-mood-smile';
+  if (c.includes('necessidade')) return 'ti-heart-handshake';
+  if (c.includes('objeto')) return 'ti-box';
+  if (c.includes('lugar')) return 'ti-map-pin';
+  return 'ti-photo';
+}
+
+function renderPictogramaVisual(p, mode) {
+  if (p.imagemUrl && p.imagemUrl.trim() !== '') {
+    const alt = p.textoDescritivo || p.rotulo;
+    if (mode === 'grid') {
+      return `<img class="sym-img" src="${p.imagemUrl}" alt="${alt}">`;
+    }
+    return `<img src="${p.imagemUrl}" alt="${alt}">`;
+  }
+  const icon = getCategoryIcon(p.categoria);
+  if (mode === 'grid') {
+    return `<div class="sym-placeholder"><i class="ti ${icon}"></i></div>`;
+  }
+  return `<i class="ti ${icon}"></i>`;
+}
+
+// Retorna as pranchas cadastradas no banco (exibe pranchas do professor ou pranchas gerais do banco)
+function getProfessorPranchas(filterByCurrentProfessor = true) {
+  if (!Array.isArray(STATE.pranchas)) return [];
+  return STATE.pranchas;
+}
+
+// Retorna mapa { nomePrancha: [Pictograma, ...] } com todos os pictogramas do banco
+function getAllBoardsMap(filterByCurrentProfessor = true) {
+  const map = {};
+  const pranchasList = getProfessorPranchas(filterByCurrentProfessor);
+  pranchasList.forEach(pr => {
+    if (!pr.nome || pr.nome === 'Nenhuma') return;
+    const ids = Array.isArray(pr.pictogramaIds) ? pr.pictogramaIds : [];
+    const pics = STATE.pictogramas.filter(p => {
+      const matchId = ids.some(idOrRot => String(idOrRot) === String(p.id) || String(idOrRot).toLowerCase() === (p.rotulo || '').toLowerCase());
+      const rawBoards = (p.pranchas || p.prancha || '').split(';').map(x => x.trim().toLowerCase());
+      const matchBoard = rawBoards.includes(pr.nome.toLowerCase());
+      return matchId || matchBoard;
+    });
+    map[pr.nome] = pics;
+  });
+  return map;
+}
+
+function getPictogramasByBoard(boardName) {
+  if (!boardName || boardName === 'Nenhuma') return [];
+  const mapAll = getAllBoardsMap(false);
+  if (mapAll[boardName]) return mapAll[boardName];
+  // Fallback caso alguma prancha esteja vinculada diretamente nos pictogramas
+  return STATE.pictogramas.filter(p => {
+    const raw = p.pranchas || p.prancha || '';
+    return raw.split(';').map(x => x.trim().toLowerCase()).includes(boardName.toLowerCase());
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+let _initialSyncDone = false;
+
+async function syncData(showNotification = false) {
+  const statusEl = document.getElementById('sync-status-text');
+  if (statusEl && (showNotification || !_initialSyncDone)) {
+    statusEl.textContent = 'Conectando ao banco MySQL...';
+  }
+  try {
+    const res = await fetch(API_BASE + '/api/state');
+    const data = await res.json();
+    if (data && data.ok) {
+      if (Array.isArray(data.alunos)) STATE.alunos = data.alunos;
+      if (Array.isArray(data.professores)) STATE.professores = data.professores;
+      if (Array.isArray(data.pictogramas)) STATE.pictogramas = data.pictogramas;
+      if (Array.isArray(data.pranchas)) STATE.pranchas = data.pranchas;
+      _initialSyncDone = true;
+      if (statusEl) statusEl.textContent = 'Conectado ao MySQL (csa_db)';
+      if (currentUser) {
+        const list = currentUser.role === 'aluno' ? STATE.alunos : STATE.professores;
+        const updated = list.find(u => u.id === currentUser.id || u.nome === currentUser.nome);
+        if (updated) currentUser = { ...updated, role: currentUser.role };
+      }
+      if (selectedStudentInTurma) {
+        selectedStudentInTurma = STATE.alunos.find(a => a.id === selectedStudentInTurma.id || a.nome === selectedStudentInTurma.nome) || STATE.alunos[0] || null;
+      } else {
+        selectedStudentInTurma = STATE.alunos[0] || null;
+      }
+      if (selectedStudentForHist) {
+        selectedStudentForHist = STATE.alunos.find(a => a.id === selectedStudentForHist.id || a.nome === selectedStudentForHist.nome) || STATE.alunos[0] || null;
+      } else {
+        selectedStudentForHist = STATE.alunos[0] || null;
+      }
+      renderAll();
+      if (showNotification) showToast('Dados atualizados do banco MySQL!');
+    } else {
+      if (statusEl) statusEl.textContent = 'Erro ao ler o banco MySQL';
+      renderAll();
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Servidor offline (inicie o MainServer na porta 8090)';
+    renderAll();
+  }
+}
+
+function renderAll() {
+  renderLoginChips();
+  if (currentUser) {
+    if (currentUser.role === 'aluno' || previewStudent) {
+      renderPranchaAluno();
+    }
+    if (currentUser.role === 'professor') {
+      renderPainelProf();
+      renderTurma();
+      renderPranchasAdmin();
+      renderHistorico();
+      renderRelatorio();
+      renderExportar();
+    }
+  }
+}
+
+// ============================================================================
+// TELA 1: LOGIN (SEM SENHA VISÍVEL NAS CONTAS PRÉ-SALVAS)
+// ============================================================================
+function renderLoginChips() {
+  const container = document.getElementById('demo-chips-container');
+  const badge = document.getElementById('login-count-badge');
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (badge) {
+    badge.textContent = `${plural(STATE.alunos.length, 'aluno', 'alunos')} · ${plural(STATE.professores.length, 'professor', 'professores')}`;
+  }
+
+  if (STATE.professores.length === 0 && STATE.alunos.length === 0) {
+    container.innerHTML = `<div class="empty-box" style="margin:4px 14px">Nenhuma conta encontrada no banco de dados.</div>`;
+    return;
+  }
+
+  STATE.professores.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'demo-chip';
+    d.innerHTML = `
+      <div class="demo-chip-ic" style="background:var(--violet-l);color:var(--violet)">${p.iniciais || 'PR'}</div>
+      <div class="demo-chip-info">
+        <div class="demo-chip-name">${p.nome}</div>
+        <div class="demo-chip-role">Professor · Turma ${p.turma}</div>
+        <div class="demo-chip-creds">${p.email}</div>
+      </div>
+      <i class="ti ti-arrow-right" style="color:var(--text4);font-size:14px"></i>
+    `;
+    d.onclick = () => {
+      document.querySelectorAll('.demo-chip').forEach(c => c.classList.remove('active'));
+      d.classList.add('active');
+      document.getElementById('login-email').value = p.email;
+      document.getElementById('login-senha').value = '';
+      document.getElementById('login-senha').focus();
+      document.getElementById('login-erro').style.display = 'none';
+    };
+    container.appendChild(d);
+  });
+
+  STATE.alunos.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'demo-chip';
+    d.innerHTML = `
+      <div class="demo-chip-ic" style="background:var(--teal-l);color:var(--teal-d)">${a.iniciais || 'AL'}</div>
+      <div class="demo-chip-info">
+        <div class="demo-chip-name">${a.nome}</div>
+        <div class="demo-chip-role">Aluno · Turma ${a.turma} · ${a.perfil} (${a.status})</div>
+        <div class="demo-chip-creds">${a.email}</div>
+      </div>
+      <i class="ti ti-arrow-right" style="color:var(--text4);font-size:14px"></i>
+    `;
+    d.onclick = () => {
+      document.querySelectorAll('.demo-chip').forEach(c => c.classList.remove('active'));
+      d.classList.add('active');
+      document.getElementById('login-email').value = a.email;
+      document.getElementById('login-senha').value = '';
+      document.getElementById('login-senha').focus();
+      document.getElementById('login-erro').style.display = 'none';
+    };
+    container.appendChild(d);
+  });
+}
+
+function doLogin() {
+  const input = document.getElementById('login-email').value.trim().toLowerCase();
+  const senha = document.getElementById('login-senha').value.trim();
+
+  if (!senha) {
+    document.getElementById('login-erro-msg').textContent = 'Por favor, digite a sua senha para entrar.';
+    document.getElementById('login-erro').style.display = 'flex';
+    document.getElementById('login-senha').focus();
+    return;
+  }
+
+  let found = null;
+  let role = null;
+
+  for (const p of STATE.professores) {
+    if (p.email.toLowerCase() === input || p.nome.toLowerCase() === input) {
+      found = p; role = 'professor'; break;
+    }
+  }
+  if (!found) {
+    for (const a of STATE.alunos) {
+      if ((a.email && a.email.toLowerCase() === input) || a.nome.toLowerCase() === input) {
+        found = a; role = 'aluno'; break;
+      }
+    }
+  }
+
+  if (!found || found.senha !== senha) {
+    const msg = !found
+      ? 'Usuário não encontrado. Selecione uma conta abaixo e digite a senha.'
+      : 'Senha incorreta. Tente novamente.';
+    document.getElementById('login-erro-msg').textContent = msg;
+    document.getElementById('login-erro').style.display = 'flex';
+    return;
+  }
+
+  if (role === 'aluno' && found.status === 'Pendente') {
+    document.getElementById('login-erro-msg').textContent = 'Acesso bloqueado (RN05/LGPD): Aguardando aceite dos Termos de Uso pelo Responsável Legal.';
+    document.getElementById('login-erro').style.display = 'flex';
+    return;
+  }
+
+  currentUser = { ...found, role };
+  previewStudent = null;
+  selectedStudentInTurma = STATE.alunos[0] || null;
+  selectedStudentForHist = STATE.alunos[0] || null;
+  document.getElementById('login-erro').style.display = 'none';
+  setupDrawer(currentUser);
+  renderAll();
+  go(role === 'aluno' ? 'prancha' : 'painel');
+  showToast(`Bem-vindo(a), ${currentUser.nome}!`);
+}
+
+function logout() {
+  currentUser = null;
+  previewStudent = null;
+  closeDrawer();
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-senha').value = '';
+  document.querySelectorAll('.demo-chip').forEach(c => c.classList.remove('active'));
+  go('login');
+}
+
+function setupDrawer(user) {
+  document.getElementById('drawer-avatar').textContent = user.iniciais || 'U';
+  document.getElementById('drawer-name').textContent = user.nome;
+  document.getElementById('drawer-role').textContent =
+    user.role === 'aluno' ? `Aluno · Turma ${user.turma}` : `Professor · Turma ${user.turma}`;
+
+  const menu = user.role === 'aluno'
+    ? [
+        { section: 'Comunicação' },
+        { icon: 'ti-layout-grid', label: 'Minha prancha', screen: 'prancha', active: true },
+        { section: 'Conta' },
+        { icon: 'ti-user-circle', label: 'Meu perfil', action: () => openPerfilModal() },
+        { icon: 'ti-refresh', label: 'Atualizar prancha', action: () => syncData(true) }
+      ]
+    : [
+        { section: 'Painel' },
+        { icon: 'ti-dashboard', label: 'Painel geral', screen: 'painel' },
+        { section: 'Turma' },
+        { icon: 'ti-users', label: 'Painel da turma', screen: 'turma' },
+        { icon: 'ti-template', label: 'Gerenciar pranchas', screen: 'pranchas-admin' },
+        { section: 'Relatórios' },
+        { icon: 'ti-chart-bar', label: 'Histórico de interações', screen: 'historico' },
+        { icon: 'ti-file-analytics', label: 'Relatório pedagógico', screen: 'relatorio' },
+        { icon: 'ti-database-search', label: 'Consultas SQL (MySQL)', screen: 'consultas-sql', badge: '20 SQL' },
+        { section: 'Exportação' },
+        { icon: 'ti-file-export', label: 'Exportar prancha PDF', screen: 'exportar', badge: 'RF14' },
+        { section: 'Conta' },
+        { icon: 'ti-settings', label: 'Modelagem POO', action: () => openConfigModal() }
+      ];
+
+  const body = document.getElementById('drawer-body');
+  body.innerHTML = '';
+  menu.forEach(item => {
+    if (item.section) {
+      const s = document.createElement('div');
+      s.className = 'drawer-section';
+      s.textContent = item.section;
+      body.appendChild(s);
+    } else {
+      const d = document.createElement('div');
+      d.className = 'drawer-item' + (item.active ? ' active' : '');
+      d.innerHTML = `<i class="ti ${item.icon}"></i><span class="drawer-item-t">${item.label}</span>` +
+        (item.badge ? `<span class="drawer-item-badge">${item.badge}</span>` : '');
+      d.onclick = () => {
+        closeDrawer();
+        if (item.screen) {
+          previewStudent = null;
+          go(item.screen);
+        } else if (item.action) item.action();
+      };
+      body.appendChild(d);
+    }
+  });
+}
+
+function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+function go(id) {
+  const wfRoot = document.getElementById('wf-root');
+  if (wfRoot) {
+    if (id === 'turma' || id === 'consultas-sql') wfRoot.classList.add('wide');
+    else wfRoot.classList.remove('wide');
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('on');
+  if (id === 'consultas-sql') {
+    carregarConsultasMySql(false);
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================================
+// TELA 2: PRANCHA DO ALUNO & MODO "VER COMO O ALUNO VÊ"
+// ============================================================================
+function isBoardActive(boardName) {
+  if (!boardName || boardName === 'Nenhuma') return false;
+  const profBoards = getProfessorPranchas(currentUser && currentUser.role === 'professor');
+  const pr = profBoards.find(b => b.nome.toLowerCase() === boardName.toLowerCase())
+          || STATE.pranchas.find(b => b.nome.toLowerCase() === boardName.toLowerCase());
+  if (pr) return Boolean(pr.ativa);
+  const pics = getPictogramasByBoard(boardName);
+  return pics.length > 0 && pics.some(p => p.ativa);
+}
+
+// Retorna lista de nomes de todos os alunos que estão usando a prancha
+function getBoardLinkedStudentsList(boardName) {
+  if (!boardName || boardName === 'Nenhuma') return [];
+  const profBoards = getProfessorPranchas(currentUser && currentUser.role === 'professor');
+  const pr = profBoards.find(b => b.nome.toLowerCase() === boardName.toLowerCase())
+          || STATE.pranchas.find(b => b.nome.toLowerCase() === boardName.toLowerCase());
+
+  const nomesSet = new Set();
+  if (pr && Array.isArray(pr.alunosVinculados)) {
+    pr.alunosVinculados.forEach(n => {
+      if (n && n !== 'Nenhum' && n !== 'Nenhuma') {
+        const alunoObj = STATE.alunos.find(a => a.nome.toLowerCase() === n.toLowerCase() || a.id === n);
+        // Inclui se o aluno está com esta prancha ou se está registrado na prancha
+        if (!alunoObj || !alunoObj.prancha || alunoObj.prancha === 'Nenhuma' || alunoObj.prancha.toLowerCase() === boardName.toLowerCase()) {
+          nomesSet.add(alunoObj ? alunoObj.nome : n);
+        }
+      }
+    });
+  }
+  STATE.alunos.forEach(a => {
+    if (a.prancha && a.prancha.toLowerCase() === boardName.toLowerCase()) {
+      nomesSet.add(a.nome);
+    }
+  });
+  return Array.from(nomesSet);
+}
+
+function getBoardLinkedStudent(boardName) {
+  const list = getBoardLinkedStudentsList(boardName);
+  if (list.length === 0) return 'Nenhum';
+  return list.join(', ');
+}
+
+function getActiveBoardForTurma(turma) {
+  const profBoards = getProfessorPranchas(true);
+  const activePr = profBoards.find(b => b.ativa);
+  if (activePr) return activePr.nome;
+  return 'Nenhuma';
+}
+
+function getBoardForStudent(aluno) {
+  if (!aluno) return 'Nenhuma';
+  if (aluno.prancha && aluno.prancha !== 'Nenhuma') {
+    return aluno.prancha;
+  }
+  // Procura se o aluno está na lista alunosVinculados de alguma prancha
+  const pr = STATE.pranchas.find(b =>
+    Array.isArray(b.alunosVinculados) &&
+    b.alunosVinculados.some(n => n.toLowerCase() === aluno.nome.toLowerCase() || n === aluno.id)
+  );
+  if (pr) return pr.nome;
+  return 'Nenhuma';
+}
+
+function openStudentPreview(aluno) {
+  previewStudent = aluno;
+  sel = [];
+  cat = 'todas';
+  go('prancha');
+}
+
+function exitStudentPreview() {
+  previewStudent = null;
+  sel = [];
+  go('turma');
+}
+
+function renderPranchaAluno() {
+  const targetUser = previewStudent || currentUser;
+  if (!targetUser) return;
+
+  const banner = document.getElementById('preview-banner');
+  if (previewStudent) {
+    banner.classList.add('on');
+    document.getElementById('preview-banner-label').textContent =
+      `Visão do aluno: ${previewStudent.nome} (${previewStudent.tamanhoCartao || 'Médio'} · Voz ${previewStudent.modoVoz !== false ? 'Ativada' : 'Desativada'})`;
+  } else {
+    banner.classList.remove('on');
+  }
+
+  const primeiroNome = targetUser.nome.split(' ')[0];
+  document.getElementById('aluno-greeting').textContent = `Olá, ${primeiroNome}`;
+
+  const boardName = getBoardForStudent(targetUser);
+  const pranchaEstaAtiva = isBoardActive(boardName);
+
+  const tamanho = targetUser.tamanhoCartao || 'Médio';
+  const vozAtiva = targetUser.modoVoz !== false;
+
+  document.getElementById('aluno-active-board').textContent =
+    boardName === 'Nenhuma'
+      ? 'Prancha do dia: Nenhuma vinculada'
+      : (pranchaEstaAtiva ? `Prancha do dia: ${boardName}` : `Prancha do dia: ${boardName} (Desativada)`);
+  document.getElementById('aluno-size-badge').textContent = `Cartões: ${tamanho}`;
+  const voiceBadge = document.getElementById('aluno-voice-badge');
+  voiceBadge.textContent = vozAtiva ? 'Voz: Ativada' : 'Voz: Desativada';
+  voiceBadge.className = 'badge ' + (vozAtiva ? 'bg-teal' : 'bg-rose');
+  document.getElementById('aluno-interacoes-badge').textContent = plural(targetUser.interacoes || 0, 'uso hoje', 'usos hoje');
+
+  const playBtn = document.getElementById('tts-play-btn');
+  if (playBtn) {
+    if (vozAtiva) playBtn.classList.remove('muted');
+    else playBtn.classList.add('muted');
+  }
+  document.getElementById('aluno-sym-hint').innerHTML = vozAtiva
+    ? `Toque em um pictograma e aperte <i class="ti ti-volume"></i> para ouvir`
+    : `Modo de voz desativado pelo professor · Seleção apenas visual`;
+
+  buildGrid(boardName, tamanho, pranchaEstaAtiva);
+}
+
+function buildGrid(boardName, tamanho, pranchaEstaAtiva = true) {
+  const wrapper = document.getElementById('symgrid-wrapper');
+  const catbar = document.getElementById('aluno-catbar');
+  if (!wrapper || !catbar) return;
+
+  if (!boardName || boardName === 'Nenhuma') {
+    catbar.innerHTML = `<div class="chip sel"><i class="ti ti-layout-grid"></i> Todas (0)</div>`;
+    wrapper.innerHTML = `<div class="empty-box">Nenhuma prancha vinculada a este aluno no momento.</div>`;
+    return;
+  }
+
+  if (!pranchaEstaAtiva) {
+    catbar.innerHTML = `<div class="chip sel"><i class="ti ti-layout-grid"></i> Todas (0)</div>`;
+    wrapper.innerHTML = `<div class="empty-box">A prancha <strong>${boardName}</strong> está desativada pelo professor no momento.</div>`;
+    return;
+  }
+
+  let pics = getPictogramasByBoard(boardName);
+
+  // Renderiza categorias existentes nessa prancha
+  const categoriasDaPrancha = [...new Set(pics.map(p => p.categoria).filter(Boolean))];
+  catbar.innerHTML = `<div class="chip ${cat === 'todas' ? 'sel' : ''}" onclick="filterCat(this,'todas')"><i class="ti ti-layout-grid"></i> Todas (${pics.length})</div>`;
+  categoriasDaPrancha.forEach(cName => {
+    const ic = getCategoryIcon(cName);
+    const isSel = cat.toLowerCase() === cName.toLowerCase();
+    catbar.innerHTML += `<div class="chip ${isSel ? 'sel' : ''}" onclick="filterCat(this,'${cName}')"><i class="ti ${ic}"></i> ${cName}</div>`;
+  });
+
+  const filtered = pics.filter(s => cat === 'todas' || (s.categoria || '').toLowerCase() === cat.toLowerCase());
+
+  if (filtered.length === 0) {
+    wrapper.innerHTML = `<div class="empty-box">Nenhum pictograma vinculado a esta prancha ainda.</div>`;
+    return;
+  }
+
+  const sizeClass = tamanho === 'Grande' ? 'size-grande' : (tamanho === 'Extra' ? 'size-extra' : 'size-medio');
+  wrapper.innerHTML = `<div class="symgrid ${sizeClass}" id="symgrid" role="list"></div>`;
+  const g = document.getElementById('symgrid');
+
+  filtered.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'sym' + (sel.includes(p.rotulo) ? ' sel' : '');
+    d.setAttribute('role', 'listitem');
+    d.setAttribute('tabindex', '0');
+    d.innerHTML = `${renderPictogramaVisual(p, 'grid')}<div class="sym-lb">${p.rotulo}</div>`;
+    d.onclick = () => {
+      const i = sel.indexOf(p.rotulo);
+      if (i > -1) {
+        sel.splice(i, 1);
+        d.classList.remove('sel');
+      } else {
+        sel.push(p.rotulo);
+        d.classList.add('sel');
+      }
+      updateBubble();
+    };
+    d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') d.click(); };
+    g.appendChild(d);
+  });
+}
+
+function updateBubble() {
+  const b = document.getElementById('bubble');
+  if (sel.length) {
+    b.textContent = sel.join(' · ');
+    b.classList.add('lit');
+  } else {
+    b.textContent = 'Selecione um pictograma...';
+    b.classList.remove('lit');
+  }
+}
+
+function clearSel() {
+  sel = [];
+  document.querySelectorAll('.sym.sel').forEach(c => c.classList.remove('sel'));
+  updateBubble();
+}
+
+async function playTTS() {
+  if (!sel.length) return;
+  const targetUser = previewStudent || currentUser;
+  const vozAtiva = targetUser ? (targetUser.modoVoz !== false) : true;
+
+  const btn = document.querySelector('.tts-play');
+  btn.style.transform = 'scale(.9)';
+  setTimeout(() => btn.style.transform = '', 160);
+
+  const falados = [...sel];
+
+  if (!vozAtiva) {
+    showToast(`Modo de voz desativado para ${targetUser.nome}.`);
+    return;
+  }
+
+  const textosParaFalar = falados.map(rot => {
+    const p = STATE.pictogramas.find(x => x.rotulo.toLowerCase() === rot.toLowerCase());
+    return (p && p.textoAudio) ? p.textoAudio : rot;
+  });
+
+  const singlePic = falados.length === 1
+    ? STATE.pictogramas.find(x => x.rotulo.toLowerCase() === falados[0].toLowerCase())
+    : null;
+
+  if (singlePic && singlePic.audioUrl) {
+    try {
+      const audio = new Audio(singlePic.audioUrl);
+      audio.play();
+    } catch (e) {}
+  } else if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(textosParaFalar.join(', '));
+    u.lang = 'pt-BR';
+    speechSynthesis.speak(u);
+  }
+
+  // Se estiver apenas em modo de pré-visualização do professor, não incrementa estatísticas reais do aluno
+  if (previewStudent) {
+    showToast(`Pré-visualização de voz: "${falados.join(', ')}"`);
+    return;
+  }
+
+  const hora = new Date().toTimeString().slice(0, 5);
+  const pranchaAtual = currentUser?.prancha || getActiveBoardForTurma(currentUser?.turma || '3A');
+
+  falados.forEach(rot => {
+    const pic = STATE.pictogramas.find(s => s.rotulo.toLowerCase() === rot.toLowerCase());
+    if (pic) {
+      pic.usos = (pic.usos || 0) + 1;
+      pic.ultimoUso = `${hora} - ${currentUser ? currentUser.nome : 'Aluno'}`;
+    }
+  });
+
+  if (currentUser && currentUser.role === 'aluno') {
+    currentUser.interacoes = (currentUser.interacoes || 0) + 1;
+    const alunoState = STATE.alunos.find(a => a.id === currentUser.id || a.nome === currentUser.nome);
+    if (alunoState) {
+      alunoState.interacoes = currentUser.interacoes;
+      const novoReg = `${hora}|${falados.join(', ')}|Comunicação|${pranchaAtual}`;
+      alunoState.historico = alunoState.historico ? `${novoReg};${alunoState.historico}` : novoReg;
+    }
+    document.getElementById('aluno-interacoes-badge').textContent = plural(currentUser.interacoes || 0, 'uso hoje', 'usos hoje');
+  }
+
+  showToast(`Reproduzindo: "${falados.join(', ')}"`);
+
+  try {
+    await fetch(API_BASE + '/api/interacao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        alunoId: currentUser?.id || '',
+        nomeAluno: currentUser?.nome || 'Aluno',
+        prancha: pranchaAtual,
+        pictogramas: falados
+      })
+    });
+  } catch (e) {}
+}
+
+function filterCat(el, c) {
+  cat = c;
+  renderPranchaAluno();
+}
+
+// ============================================================================
+// TELA 3: PAINEL DO PROFESSOR
+// ============================================================================
+function renderPainelProf() {
+  if (!currentUser) return;
+  document.getElementById('prof-greeting').textContent = `Bom dia, ${currentUser.nome}`;
+  document.getElementById('prof-turma-title').textContent = `Turma ${currentUser.turma} — Ensino Fundamental I`;
+  document.getElementById('prof-cargo-sub').textContent = `${currentUser.cargo || 'Professor'} · Dados sincronizados`;
+
+  const alunosTurma = STATE.alunos.filter(a => a.turma === currentUser.turma);
+  const pranchasUnicas = Object.keys(getAllBoardsMap());
+  const totalInteracoes = STATE.alunos.reduce((acc, a) => acc + (a.interacoes || 0), 0);
+
+  document.getElementById('stat-alunos').textContent = alunosTurma.length;
+  document.getElementById('stat-pranchas').textContent = pranchasUnicas.length;
+  document.getElementById('stat-interacoes').textContent = totalInteracoes;
+
+  const lblAlunos = document.getElementById('stat-alunos-lbl');
+  const lblPranchas = document.getElementById('stat-pranchas-lbl');
+  const lblInteracoes = document.getElementById('stat-interacoes-lbl');
+  if (lblAlunos) lblAlunos.textContent = alunosTurma.length === 1 ? 'Aluno CSA' : 'Alunos CSA';
+  if (lblPranchas) lblPranchas.textContent = pranchasUnicas.length === 1 ? 'Prancha criada' : 'Pranchas criadas';
+  if (lblInteracoes) lblInteracoes.textContent = totalInteracoes === 1 ? 'Interação hoje' : 'Interações hoje';
+
+  const activeBoard = getActiveBoardForTurma(currentUser.turma);
+  document.getElementById('prof-active-alert').innerHTML =
+    activeBoard && activeBoard !== 'Nenhuma'
+      ? `Prancha ativa na Turma ${currentUser.turma}: <strong>${activeBoard}</strong>.`
+      : `Nenhuma prancha ativa na Turma ${currentUser.turma} no momento.`;
+
+  document.getElementById('painel-turma-sub').textContent =
+    `${plural(alunosTurma.length, 'aluno', 'alunos')} na Turma ${currentUser.turma} · Configurar Prancha do Dia, tamanho e voz`;
+}
+
+// ============================================================================
+// TELA 4: PAINEL DA TURMA (COLUNA ESQUERDA: RETÂNGULOS DE ALUNOS | COLUNA DIREITA: PRANCHA DO DIA)
+// ============================================================================
+function setTurmaFilter(el, f) {
+  turmaFilter = f;
+  document.querySelectorAll('#turma-filter-bar .chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  renderTurma();
+}
+
+function renderTurma() {
+  const leftContainer = document.getElementById('turma-left-students');
+  const rightContainer = document.getElementById('turma-right-detail');
+  if (!leftContainer || !rightContainer) return;
+
+  const targetTurma = turmaFilter === 'minha' ? (currentUser?.turma || '3A') : turmaFilter;
+  const lista = targetTurma === 'todas'
+    ? STATE.alunos
+    : STATE.alunos.filter(a => !a.turma || a.turma === targetTurma);
+
+  document.getElementById('turma-header-title').textContent =
+    targetTurma === 'todas'
+      ? `Painel das Turmas — Todas (${plural(lista.length, 'aluno', 'alunos')})`
+      : `Painel da Turma ${targetTurma} — ${plural(lista.length, 'aluno', 'alunos')}`;
+
+  leftContainer.innerHTML = '';
+
+  if (lista.length === 0) {
+    leftContainer.innerHTML = `<div class="empty-box" style="margin:6px 0">Nenhum aluno cadastrado nesta turma.</div>`;
+    rightContainer.innerHTML = `
+      <div class="empty-box" style="margin:auto 0">
+        Cadastre um aluno clicando em <strong>Novo Aluno</strong> para configurar sua Prancha do Dia, o tamanho dos cartões e o modo de voz.
+      </div>
+    `;
+    return;
+  }
+
+  if (!selectedStudentInTurma || !lista.some(a => a.id === selectedStudentInTurma.id || a.nome === selectedStudentInTurma.nome)) {
+    selectedStudentInTurma = lista[0];
+  }
+
+  const avatarColors = [
+    { bg: 'var(--teal-l)', fg: 'var(--teal-d)' },
+    { bg: 'var(--blue-l)', fg: 'var(--blue)' },
+    { bg: 'var(--amber-l)', fg: 'var(--amber)' },
+    { bg: 'var(--violet-l)', fg: 'var(--violet)' }
+  ];
+
+  const profBoardsMap = getAllBoardsMap(true);
+  const profBoardNames = Object.keys(profBoardsMap);
+
+  lista.forEach((a, idx) => {
+    const col = avatarColors[idx % avatarColors.length];
+    const isSel = selectedStudentInTurma && (selectedStudentInTurma.id === a.id && selectedStudentInTurma.nome === a.nome);
+    const pranchaDoProf = (a.prancha && a.prancha !== 'Nenhuma' && profBoardNames.some(b => b.toLowerCase() === a.prancha.toLowerCase()))
+      ? a.prancha
+      : null;
+    const pranchaLabel = pranchaDoProf ? pranchaDoProf : 'Sem prancha';
+    const rect = document.createElement('div');
+    rect.className = 'student-rect' + (isSel ? ' active' : '');
+    rect.innerHTML = `
+      <div class="av" style="background:${col.bg};color:${col.fg};width:36px;height:36px;font-size:12px">${a.iniciais || 'AL'}</div>
+      <div class="student-rect-info">
+        <div class="student-rect-name">${a.nome}</div>
+        <div class="student-rect-meta">Turma ${a.turma || '3A'} · ${pranchaLabel}</div>
+      </div>
+      <div class="student-rect-count" title="Interações realizadas no dia">
+        <strong>${a.interacoes || 0}</strong>
+        <span>hoje</span>
+      </div>
+    `;
+    rect.onclick = () => {
+      selectedStudentInTurma = a;
+      renderTurma();
+    };
+    leftContainer.appendChild(rect);
+  });
+
+  renderStudentDetailPanel(selectedStudentInTurma, rightContainer);
+}
+
+function renderStudentDetailPanel(aluno, container) {
+  if (!aluno) return;
+
+  const boardsMap = getAllBoardsMap(true);
+  const boardNames = Object.keys(boardsMap);
+  const matchedBoard = (aluno.prancha && aluno.prancha !== 'Nenhuma')
+    ? (boardNames.find(b => b.toLowerCase() === aluno.prancha.toLowerCase()) || 'Nenhuma')
+    : 'Nenhuma';
+  const currentBoard = matchedBoard;
+  const picsInBoard = boardsMap[currentBoard] || [];
+  const categoriesInBoard = [...new Set(picsInBoard.map(p => p.categoria).filter(Boolean))];
+  const tamanhoAtual = aluno.tamanhoCartao || 'Médio';
+  const vozAtiva = aluno.modoVoz !== false;
+
+  const optionsHtml = [
+    `<option value="Nenhuma" ${currentBoard === 'Nenhuma' ? 'selected' : ''}>Nenhuma prancha selecionada</option>`,
+    ...boardNames.map(b => `<option value="${b}" ${b === currentBoard ? 'selected' : ''}>${b} (${plural(boardsMap[b].length, 'pictograma', 'pictogramas')})</option>`)
+  ].join('');
+
+  const catsHtml = categoriesInBoard.length > 0
+    ? categoriesInBoard.map(c => `<span class="badge bg-teal" style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;font-size:11px"><i class="ti ${getCategoryIcon(c)}"></i> ${c}</span>`).join(' ')
+    : `<span style="font-size:11.5px;color:var(--text3)">Nenhuma categoria presente nesta prancha.</span>`;
+
+  container.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--border);padding-bottom:10px;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-family:var(--fh);font-size:15px;font-weight:800;color:var(--text)">${aluno.nome}</div>
+        <div style="font-size:11.5px;color:var(--text3);margin-top:2px">Turma ${aluno.turma || '3A'} · ${aluno.perfil} · <strong>${plural(aluno.interacoes || 0, 'interação no dia', 'interações no dia')}</strong></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="ghost" onclick="selectedStudentForHist=selectedStudentInTurma;go('historico')" style="padding:5px 10px;font-size:11px"><i class="ti ti-chart-bar"></i> Histórico</button>
+        <button class="ghost" onclick="toggleAlunoStatusModal(selectedStudentInTurma)" style="padding:5px 10px;font-size:11px"><i class="ti ti-shield-check"></i> Status: ${aluno.status}</button>
+      </div>
+    </div>
+
+    <!-- 1. Escolher a Prancha do Dia -->
+    <div class="cfg-box">
+      <div class="cfg-title"><i class="ti ti-template"></i> 1. Escolher a Prancha do Dia</div>
+      <select class="fi" id="cfg-prancha-select" style="background:var(--surface)">
+        ${optionsHtml}
+      </select>
+    </div>
+
+    <!-- 2. Categorias presentes nessa prancha -->
+    <div class="cfg-box">
+      <div class="cfg-title"><i class="ti ti-category"></i> 2. ${categoriesInBoard.length === 1 ? 'Categoria nesta Prancha' : 'Categorias nesta Prancha'} (${plural(picsInBoard.length, 'pictograma', 'pictogramas')})</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="cfg-board-categories">
+        ${catsHtml}
+      </div>
+    </div>
+
+    <!-- 3. Tamanho dos cartões: Médio, Grande ou Extra -->
+    <div class="cfg-box">
+      <div class="cfg-title"><i class="ti ti-dimensions"></i> 3. Tamanho dos Cartões</div>
+      <div class="size-group">
+        <div class="size-opt ${tamanhoAtual === 'Médio' ? 'active' : ''}" onclick="setStudentCardSize('Médio')">
+          <strong>Médio</strong>
+          <span>4 por linha</span>
+        </div>
+        <div class="size-opt ${tamanhoAtual === 'Grande' ? 'active' : ''}" onclick="setStudentCardSize('Grande')">
+          <strong>Grande</strong>
+          <span>3 por linha</span>
+        </div>
+        <div class="size-opt ${tamanhoAtual === 'Extra' ? 'active' : ''}" onclick="setStudentCardSize('Extra')">
+          <strong>Extra</strong>
+          <span>2 por linha</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Ativar ou desativar o modo de voz do pictograma -->
+    <div class="cfg-box">
+      <div class="cfg-title"><i class="ti ti-volume"></i> 4. Modo de Voz do Pictograma</div>
+      <div class="voice-toggle ${vozAtiva ? 'active' : ''}" onclick="toggleStudentVoiceMode()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ti ${vozAtiva ? 'ti-volume' : 'ti-volume-off'}" style="font-size:18px;color:${vozAtiva ? 'var(--teal-d)' : 'var(--text3)'}"></i>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--text)">Reprodução de Voz ao Tocar</div>
+            <div style="font-size:10.5px;color:var(--text3)">${vozAtiva ? 'O aluno ouvirá a pronúncia de cada pictograma' : 'Modo silencioso (sem reprodução de som)'}</div>
+          </div>
+        </div>
+        <span class="voice-toggle-pill">${vozAtiva ? 'Ativado' : 'Desativado'}</span>
+      </div>
+    </div>
+
+    <!-- 5. Botões de Ação: Ver como o aluno vai ver essa prancha & Salvar -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
+      <button class="btn btn-alt" style="flex:1;margin:0;min-width:200px" onclick="openStudentPreview(selectedStudentInTurma)">
+        <i class="ti ti-eye"></i> Ver como o aluno vai ver essa prancha
+      </button>
+      <button class="btn" style="flex:1;margin:0;min-width:160px" onclick="saveStudentConfiguration()">
+        <i class="ti ti-device-floppy"></i> Salvar configuração
+      </button>
+    </div>
+  `;
+
+  const selEl = document.getElementById('cfg-prancha-select');
+  if (selEl) {
+    selEl.onchange = () => {
+      aluno.prancha = selEl.value;
+      renderStudentDetailPanel(aluno, container);
+    };
+  }
+}
+
+function setStudentCardSize(size) {
+  if (!selectedStudentInTurma) return;
+  selectedStudentInTurma.tamanhoCartao = size;
+  renderTurma();
+}
+
+function toggleStudentVoiceMode() {
+  if (!selectedStudentInTurma) return;
+  selectedStudentInTurma.modoVoz = selectedStudentInTurma.modoVoz === false ? true : false;
+  renderTurma();
+}
+
+async function saveStudentConfiguration() {
+  if (!selectedStudentInTurma) return;
+  const a = selectedStudentInTurma;
+  const pranchaEscolhida = a.prancha || 'Nenhuma';
+
+  // Sincroniza localmente em STATE.pranchas (adiciona o aluno na prancha escolhida sem remover os demais, e tira de outras)
+  STATE.pranchas.forEach(pr => {
+    if (!Array.isArray(pr.alunosVinculados)) pr.alunosVinculados = [];
+    if (pranchaEscolhida !== 'Nenhuma' && pr.nome.toLowerCase() === pranchaEscolhida.toLowerCase()) {
+      if (!pr.alunosVinculados.some(n => n.toLowerCase() === a.nome.toLowerCase())) {
+        pr.alunosVinculados.push(a.nome);
+      }
+    } else {
+      pr.alunosVinculados = pr.alunosVinculados.filter(n => n.toLowerCase() !== a.nome.toLowerCase());
+    }
+  });
+
+  showToast(`Configurações de ${a.nome} salvas!`);
+  renderAll();
+  try {
+    await fetch(API_BASE + '/api/aluno/configurar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        alunoId: a.id || a.nome,
+        pranchaDoDia: pranchaEscolhida,
+        tamanhoCartao: a.tamanhoCartao || 'Médio',
+        modoVoz: a.modoVoz !== false
+      })
+    });
+    await syncData(false);
+  } catch (e) {}
+}
+
+function toggleAlunoStatusModal(aluno) {
+  openModal(`Status e LGPD — ${aluno.nome}`, `
+    <div class="fg">
+      <label class="fl">Status de Acesso e Termos de Uso (LGPD)</label>
+      <select class="fi" id="edit-aluno-status">
+        <option value="Ativo" ${aluno.status === 'Ativo' ? 'selected' : ''}>Ativo (Termo LGPD Aceito)</option>
+        <option value="Pendente" ${aluno.status === 'Pendente' ? 'selected' : ''}>Pendente (Aguardando Responsável Legal)</option>
+        <option value="Novo" ${aluno.status === 'Novo' ? 'selected' : ''}>Novo (Termo Aceito · Sem Prancha)</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Nível Cognitivo / Perfil</label>
+      <input class="fi" id="edit-aluno-perfil" value="${aluno.perfil || 'TEA'}">
+    </div>
+  `, [
+    { label: 'Cancelar', ghost: true, onClick: closeModal },
+    {
+      label: 'Salvar',
+      onClick: async () => {
+        const novoStatus = document.getElementById('edit-aluno-status').value;
+        const novoPerfil = document.getElementById('edit-aluno-perfil').value.trim();
+        aluno.status = novoStatus;
+        aluno.lgpd = novoStatus !== 'Pendente';
+        aluno.perfil = novoPerfil;
+        closeModal();
+        renderAll();
+        showToast(`Status de ${aluno.nome} atualizado!`);
+        try {
+          await fetch(API_BASE + '/api/aluno', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: aluno.id,
+              nome: aluno.nome,
+              email: aluno.email,
+              senha: aluno.senha,
+              turma: aluno.turma,
+              status: aluno.status,
+              perfil: aluno.perfil,
+              lgpd: aluno.lgpd,
+              prancha: aluno.prancha || 'Nenhuma',
+              tamanhoCartao: aluno.tamanhoCartao || 'Médio',
+              modoVoz: aluno.modoVoz !== false
+            })
+          });
+        } catch (e) {}
+      }
+    }
+  ]);
+}
+
+function openNovoAlunoModal() {
+  openModal('Cadastrar Novo Aluno', `
+    <div class="fg">
+      <label class="fl">Nome Completo do Aluno</label>
+      <input class="fi" id="new-aluno-nome" placeholder="Ex.: Lucas Oliveira">
+    </div>
+    <div class="fg">
+      <label class="fl">E-mail Escolar</label>
+      <input class="fi" id="new-aluno-email" placeholder="lucas@escola.edu.br">
+    </div>
+    <div class="two-col" style="padding-bottom:0">
+      <div class="fg" style="margin:0 0 11px">
+        <label class="fl">Turma</label>
+        <input class="fi" id="new-aluno-turma" value="${currentUser?.turma || '3A'}">
+      </div>
+      <div class="fg" style="margin:0 0 11px">
+        <label class="fl">Senha de Acesso</label>
+        <input class="fi" id="new-aluno-senha" value="1234">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Nível Cognitivo / Perfil</label>
+      <input class="fi" id="new-aluno-perfil" value="TEA">
+    </div>
+    <div class="fg">
+      <label class="fl">Status do Termo de Uso (Responsável Legal)</label>
+      <select class="fi" id="new-aluno-status">
+        <option value="Ativo">Ativo (Termo LGPD Assinado)</option>
+        <option value="Pendente">Pendente (Aguardando Assinatura)</option>
+        <option value="Novo">Novo</option>
+      </select>
+    </div>
+  `, [
+    { label: 'Cancelar', ghost: true, onClick: closeModal },
+    {
+      label: 'Cadastrar',
+      onClick: async () => {
+        const nome = document.getElementById('new-aluno-nome').value.trim();
+        if (!nome) return;
+        const email = document.getElementById('new-aluno-email').value.trim() || (nome.toLowerCase().replace(/\s+/g, '.') + '@escola.edu.br');
+        const turma = document.getElementById('new-aluno-turma').value.trim() || '3A';
+        const senha = document.getElementById('new-aluno-senha').value.trim() || '1234';
+        const perfil = document.getElementById('new-aluno-perfil').value.trim() || 'TEA';
+        const status = document.getElementById('new-aluno-status').value;
+        const lgpd = status !== 'Pendente';
+        const prancha = 'Nenhuma';
+
+        const partes = nome.split(/\s+/);
+        const iniciais = (partes[0][0] + (partes[1] ? partes[1][0] : '')).toUpperCase();
+
+        const novo = {
+          id: 'temp-' + Date.now(),
+          nome,
+          iniciais,
+          email,
+          senha,
+          turma,
+          status,
+          perfil,
+          lgpd,
+          prancha,
+          tamanhoCartao: 'Médio',
+          modoVoz: true,
+          interacoes: 0,
+          historico: ''
+        };
+        STATE.alunos.push(novo);
+        selectedStudentInTurma = novo;
+        if (!selectedStudentForHist) selectedStudentForHist = novo;
+        closeModal();
+        renderAll();
+        showToast(`Aluno "${nome}" cadastrado com sucesso!`);
+
+        try {
+          await fetch(API_BASE + '/api/aluno', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: '', nome, email, senha, turma, status, perfil, lgpd, prancha, tamanhoCartao: 'Médio', modoVoz: true })
+          });
+          await syncData(false);
+        } catch (e) {}
+      }
+    }
+  ]);
+}
+
+// ============================================================================
+// TELA 5: GERENCIAR PRANCHAS & POPUP "CRIAR PRANCHA" COM MÚLTIPLOS ALUNOS E ISOLAMENTO POR PROFESSOR
+// ============================================================================
+function renderPranchasAdmin() {
+  const container = document.getElementById('pranchas-list-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const boardsMap = getAllBoardsMap(true);
+  const entries = Object.entries(boardsMap);
+
+  if (entries.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        Você ainda não criou nenhuma prancha (${currentUser?.nome || 'Professor'}).<br>
+        ${STATE.pictogramas.length === 1
+          ? 'Existe <strong>1 pictograma</strong> cadastrado no banco de dados pronto para uso.'
+          : `Existem <strong>${STATE.pictogramas.length} pictogramas</strong> cadastrados no banco de dados prontos para uso.`}<br>
+        Clique em <strong>Criar nova prancha</strong> abaixo para montar uma prancha e vinculá-la a um ou mais alunos.
+      </div>
+    `;
+    return;
+  }
+
+  const colors = [
+    { bg: 'var(--teal-l)', fg: 'var(--teal-d)' },
+    { bg: 'var(--violet-l)', fg: 'var(--violet)' },
+    { bg: 'var(--amber-l)', fg: 'var(--amber)' },
+    { bg: 'var(--blue-l)', fg: 'var(--blue)' }
+  ];
+
+  entries.forEach(([boardName, pics], idx) => {
+    const isAtiva = isBoardActive(boardName);
+    const alunosUsando = getBoardLinkedStudentsList(boardName);
+    const descricaoAlunos = alunosUsando.length === 0
+      ? 'Nenhum aluno usando no momento'
+      : `Usando: ${alunosUsando.join(', ')}`;
+    const col = colors[idx % colors.length];
+    const card = document.createElement('div');
+    card.className = 'pcard' + (isAtiva ? ' active-board' : '');
+
+    const cats = [...new Set(pics.map(p => p.categoria).filter(Boolean))];
+    const picsHtml = pics.map(p => `
+      <div class="pcard-sym" title="${p.categoria} · ${plural(p.usos || 0, 'uso', 'usos')}">
+        ${renderPictogramaVisual(p, 'mini')}
+        <span>${p.rotulo}</span>
+      </div>
+    `).join('');
+
+    const badgesAlunosHtml = alunosUsando.length === 0
+      ? `<span class="badge bg-gray" style="font-size:10px"><i class="ti ti-user-off"></i> Sem aluno vinculado</span>`
+      : alunosUsando.map(nomeAl =>
+          `<span class="badge bg-blue" style="font-size:10px"><i class="ti ti-user-check"></i> Usando: ${nomeAl}</span>`
+        ).join(' ');
+
+    card.innerHTML = `
+      <div class="pcard-head">
+        <div class="ri" style="background:${col.bg}"><i class="ti ti-template" style="color:${col.fg}"></i></div>
+        <div class="rt">
+          <div class="rt-t">${boardName}</div>
+          <div class="rt-s">${plural(pics.length, 'pictograma', 'pictogramas')} · ${cats.length <= 1 ? 'Categoria' : 'Categorias'}: ${cats.join(', ') || 'Geral'} · <strong>${descricaoAlunos}</strong></div>
+          <div style="margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            ${badgesAlunosHtml}
+          </div>
+        </div>
+        ${isAtiva
+          ? `<span class="badge bg-teal" style="display:flex;align-items:center;gap:4px"><span class="live-dot" style="width:6px;height:6px"></span>Ativa</span>`
+          : `<span class="badge bg-gray">Inativa</span>`}
+      </div>
+      <div class="pcard-body">${picsHtml}</div>
+      <div style="display:flex;gap:7px;padding:0 14px 12px">
+        <button class="ghost btn-edit-board"><i class="ti ti-pencil"></i> Editar / Vincular Alunos</button>
+        ${isAtiva
+          ? `<button class="ghost btn-toggle-board" style="color:var(--rose);border-color:var(--rose-l)"><i class="ti ti-player-stop"></i> Desativar</button>`
+          : `<button class="ghost btn-toggle-board" style="color:var(--teal-d);border-color:var(--teal-m)"><i class="ti ti-player-play"></i> Ativar</button>`}
+      </div>
+    `;
+
+    card.querySelector('.btn-edit-board').onclick = () => openCriarPranchaModal(boardName);
+    card.querySelector('.btn-toggle-board').onclick = () => toggleBoardActive(boardName, !isAtiva);
+    container.appendChild(card);
+  });
+}
+
+let pickedPictogramaIds = new Set();
+let pickedStudentNames = new Set();
+
+function openCriarPranchaModal(existingBoardName = '') {
+  pickedPictogramaIds = new Set();
+  pickedStudentNames = new Set();
+
+  if (existingBoardName) {
+    getPictogramasByBoard(existingBoardName).forEach(p => pickedPictogramaIds.add(p.id || p.rotulo));
+    getBoardLinkedStudentsList(existingBoardName).forEach(nomeAl => pickedStudentNames.add(nomeAl));
+  } else {
+    STATE.pictogramas.forEach(p => pickedPictogramaIds.add(p.id || p.rotulo));
+    // Ao criar uma nova prancha, nenhum aluno vem marcado por padrão (evita vincular todos os alunos acidentalmente)
+  }
+
+  const studentsHtml = STATE.alunos.length === 0
+    ? `<div class="empty-box" style="margin:4px 14px">Nenhum aluno cadastrado ainda.</div>`
+    : `<div id="modal-student-selector" style="display:flex;flex-direction:column;gap:6px;padding:0 14px 8px;max-height:150px;overflow-y:auto"></div>`;
+
+  const picsGridHtml = STATE.pictogramas.length === 0
+    ? `<div class="empty-box" style="margin:6px 14px">Nenhum pictograma encontrado no banco de dados. Adicione seus pictogramas na tabela de Pictogramas e clique em Atualizar.</div>`
+    : `<div class="pic-selector-grid" id="modal-pic-selector"></div>`;
+
+  openModal(existingBoardName ? `Editar Prancha — ${existingBoardName}` : 'Criar Nova Prancha', `
+    <div class="fg">
+      <label class="fl">Nome da Prancha</label>
+      <input class="fi" id="create-board-name" value="${existingBoardName}" placeholder="Ex.: Aula de Ciências — Animais">
+    </div>
+    <div class="sl" style="padding-top:2px">
+      <span>Vincular a Aluno(s) (pode marcar mais de um)</span>
+      <span style="color:var(--teal);cursor:pointer" onclick="toggleSelectAllStudents()">Marcar / Desmarcar todos</span>
+    </div>
+    ${studentsHtml}
+    <div class="sl" style="padding-top:4px">
+      <span>Selecionar Pictogramas do Banco (${STATE.pictogramas.length === 1 ? '1 disponível' : STATE.pictogramas.length + ' disponíveis'})</span>
+      <span style="color:var(--teal);cursor:pointer" onclick="toggleSelectAllPics()">Marcar / Desmarcar todos</span>
+    </div>
+    ${picsGridHtml}
+  `, [
+    { label: 'Cancelar', ghost: true, onClick: closeModal },
+    {
+      label: existingBoardName ? 'Salvar Prancha' : 'Criar Prancha',
+      onClick: async () => {
+        const nomePrancha = document.getElementById('create-board-name').value.trim();
+        const alunosEscolhidos = Array.from(pickedStudentNames);
+        if (!nomePrancha) {
+          showToast('Digite um nome para a prancha.');
+          return;
+        }
+        const idsEscolhidos = Array.from(pickedPictogramaIds);
+        if (idsEscolhidos.length === 0 && STATE.pictogramas.length > 0) {
+          showToast('Selecione pelo menos um pictograma para a prancha.');
+          return;
+        }
+
+        const manterAtiva = existingBoardName ? isBoardActive(existingBoardName) : true;
+        const profEmail = currentUser?.email || 'professor@escola.edu.br';
+        const profNome = currentUser?.nome || 'Professor';
+        const turmaProf = currentUser?.turma || '3A';
+
+        // 1. Atualiza ou cria localmente em STATE.pranchas (isolado para o professor logado)
+        let prObj = STATE.pranchas.find(b =>
+          b.nome.toLowerCase() === (existingBoardName || nomePrancha).toLowerCase() &&
+          (!b.professorEmail || b.professorEmail.toLowerCase() === profEmail.toLowerCase())
+        );
+        if (prObj) {
+          prObj.nome = nomePrancha;
+          prObj.professorEmail = profEmail;
+          prObj.professorNome = profNome;
+          prObj.turma = turmaProf;
+          prObj.alunosVinculados = [...alunosEscolhidos];
+          prObj.pictogramaIds = [...idsEscolhidos];
+          prObj.ativa = manterAtiva;
+        } else {
+          STATE.pranchas.push({
+            id: 'pr-' + Date.now(),
+            nome: nomePrancha,
+            professorEmail: profEmail,
+            professorNome: profNome,
+            turma: turmaProf,
+            alunosVinculados: [...alunosEscolhidos],
+            pictogramaIds: [...idsEscolhidos],
+            layout: '4x3',
+            ativa: manterAtiva,
+            dataCriacao: new Date().toISOString().slice(0, 10)
+          });
+        }
+
+        // Remove os alunos escolhidos da lista de outras pranchas que eles usavam antes
+        STATE.pranchas.forEach(outra => {
+          if (outra.nome.toLowerCase() !== nomePrancha.toLowerCase() && Array.isArray(outra.alunosVinculados)) {
+            outra.alunosVinculados = outra.alunosVinculados.filter(n =>
+              !alunosEscolhidos.some(esc => esc.toLowerCase() === n.toLowerCase())
+            );
+          }
+        });
+
+        // 2. Vincula APENAS aos alunos marcados nos checkboxes (os demais alunos ficam intocados)
+        STATE.alunos.forEach(a => {
+          const foiMarcado = alunosEscolhidos.some(n => n.toLowerCase() === a.nome.toLowerCase() || n === a.id);
+          if (foiMarcado) {
+            a.prancha = nomePrancha;
+          } else if (a.prancha && a.prancha.toLowerCase() === nomePrancha.toLowerCase()) {
+            a.prancha = 'Nenhuma';
+          }
+        });
+
+        closeModal();
+        renderAll();
+        const msgVinculo = alunosEscolhidos.length === 0
+          ? 'sem aluno vinculado'
+          : `usando: ${alunosEscolhidos.join(', ')}`;
+        showToast(`Prancha "${nomePrancha}" salva (${msgVinculo})!`);
+
+        try {
+          await fetch(API_BASE + '/api/prancha/criar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nomePrancha,
+              professorEmail: profEmail,
+              professorNome: profNome,
+              turma: turmaProf,
+              alunosVinculados: alunosEscolhidos,
+              ativar: manterAtiva,
+              pictogramaIds: idsEscolhidos
+            })
+          });
+          await syncData(false);
+        } catch (e) {}
+      }
+    }
+  ]);
+
+  renderModalStudentSelector();
+  renderModalPicSelector();
+}
+
+function renderModalStudentSelector() {
+  const container = document.getElementById('modal-student-selector');
+  if (!container) return;
+  container.innerHTML = '';
+  STATE.alunos.forEach(a => {
+    const isChecked = Array.from(pickedStudentNames).some(n => n.toLowerCase() === a.nome.toLowerCase());
+    const row = document.createElement('div');
+    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 11px;border:1.5px solid ${isChecked ? 'var(--teal)' : 'var(--border)'};border-radius:var(--r-md);background:${isChecked ? 'var(--teal-l)' : 'var(--surface2)'};cursor:pointer;transition:all .14s`;
+    row.innerHTML = `
+      <input type="checkbox" ${isChecked ? 'checked' : ''} style="accent-color:var(--teal);width:16px;height:16px;pointer-events:none">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12.5px;font-weight:700;color:var(--text)">${a.nome}</div>
+        <div style="font-size:10.5px;color:var(--text3)">Turma ${a.turma || '3A'} · Atual: ${(a.prancha && a.prancha !== 'Nenhuma') ? a.prancha : 'Sem prancha'}</div>
+      </div>
+      <span class="badge ${isChecked ? 'bg-teal' : 'bg-gray'}" style="font-size:9.5px">${isChecked ? 'Vinculado' : 'Não vinculado'}</span>
+    `;
+    row.onclick = () => {
+      const existing = Array.from(pickedStudentNames).find(n => n.toLowerCase() === a.nome.toLowerCase());
+      if (existing) pickedStudentNames.delete(existing);
+      else pickedStudentNames.add(a.nome);
+      renderModalStudentSelector();
+    };
+    container.appendChild(row);
+  });
+}
+
+function toggleSelectAllStudents() {
+  if (pickedStudentNames.size === STATE.alunos.length) {
+    pickedStudentNames.clear();
+  } else {
+    STATE.alunos.forEach(a => pickedStudentNames.add(a.nome));
+  }
+  renderModalStudentSelector();
+}
+
+function renderModalPicSelector() {
+  const grid = document.getElementById('modal-pic-selector');
+  if (!grid) return;
+  grid.innerHTML = '';
+  STATE.pictogramas.forEach(p => {
+    const key = p.id || p.rotulo;
+    const isPicked = pickedPictogramaIds.has(key);
+    const item = document.createElement('div');
+    item.className = 'pic-pick' + (isPicked ? ' picked' : '');
+    item.innerHTML = `
+      ${renderPictogramaVisual(p, 'mini')}
+      <div class="pic-pick-lb">${p.rotulo}</div>
+      <div class="pic-pick-cat">${p.categoria || 'Geral'}</div>
+    `;
+    item.onclick = () => {
+      if (pickedPictogramaIds.has(key)) pickedPictogramaIds.delete(key);
+      else pickedPictogramaIds.add(key);
+      renderModalPicSelector();
+    };
+    grid.appendChild(item);
+  });
+}
+
+function toggleSelectAllPics() {
+  if (pickedPictogramaIds.size === STATE.pictogramas.length) {
+    pickedPictogramaIds.clear();
+  } else {
+    STATE.pictogramas.forEach(p => pickedPictogramaIds.add(p.id || p.rotulo));
+  }
+  renderModalPicSelector();
+}
+
+async function toggleBoardActive(boardName, ativar) {
+  const turma = currentUser?.turma || '3A';
+  const profEmail = currentUser?.email || '';
+  const novoNome = ativar ? boardName : 'Nenhuma';
+
+  STATE.pranchas.forEach(pr => {
+    if (pr.nome.toLowerCase() === boardName.toLowerCase() &&
+        (!profEmail || !pr.professorEmail || pr.professorEmail.toLowerCase() === profEmail.toLowerCase())) {
+      pr.ativa = ativar;
+    }
+  });
+  STATE.pictogramas.forEach(s => {
+    const bList = (s.pranchas || s.prancha || '').split(';').map(x => x.trim());
+    if (bList.includes(boardName)) {
+      s.ativa = ativar;
+    }
+  });
+  if (currentUser && (ativar || currentUser.prancha === boardName)) {
+    currentUser.prancha = novoNome;
+  }
+
+  renderAll();
+  showToast(ativar ? `Prancha "${boardName}" ativada!` : `Prancha "${boardName}" desativada.`);
+
+  try {
+    await fetch(API_BASE + '/api/prancha/ativar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ turma, prancha: boardName, professorEmail: profEmail, ativa: ativar })
+    });
+    await syncData(false);
+  } catch (e) {}
+}
+
+function openNovoPictogramaModal(defaultBoard) {
+  openModal('Cadastrar Pictograma no Banco', `
+    <div class="fg">
+      <label class="fl">Rótulo do Pictograma (Palavra falada)</label>
+      <input class="fi" id="new-pic-rotulo" placeholder="Ex.: Água">
+    </div>
+    <div class="fg">
+      <label class="fl">Texto Descritivo (Acessibilidade)</label>
+      <input class="fi" id="new-pic-desc" placeholder="Ex.: Copo de água">
+    </div>
+    <div class="fg">
+      <label class="fl">URL da Imagem (ou anexe direto na tabela de Pictogramas)</label>
+      <input class="fi" id="new-pic-img" placeholder="https://... (opcional)">
+    </div>
+    <div class="fg">
+      <label class="fl">Categoria</label>
+      <select class="fi" id="new-pic-cat">
+        <option value="Conjunto de Letras">Conjunto de Letras</option>
+        <option value="Vogais">Vogais</option>
+        <option value="Consoantes">Consoantes</option>
+        <option value="Vogais Acentuadas">Vogais Acentuadas</option>
+        <option value="Sinais de Pontuação">Sinais de Pontuação</option>
+        <option value="Caracteres Especiais">Caracteres Especiais</option>
+        <option value="Números">Números</option>
+        <option value="Cores">Cores</option>
+        <option value="Frutas">Frutas</option>
+        <option value="Legumes">Legumes</option>
+        <option value="Animais">Animais</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Prancha (opcional)</label>
+      <input class="fi" id="new-pic-prancha" value="${defaultBoard || ''}" placeholder="Deixe em branco para apenas cadastrar no catálogo">
+    </div>
+  `, [
+    { label: 'Cancelar', ghost: true, onClick: closeModal },
+    {
+      label: 'Salvar Pictograma',
+      onClick: async () => {
+        const prancha = document.getElementById('new-pic-prancha').value.trim();
+        const rotulo = document.getElementById('new-pic-rotulo').value.trim();
+        const textoDescritivo = document.getElementById('new-pic-desc').value.trim() || rotulo;
+        const imagemUrl = document.getElementById('new-pic-img').value.trim();
+        const categoria = document.getElementById('new-pic-cat').value;
+        if (!rotulo) return;
+
+        const ativa = Boolean(prancha);
+        STATE.pictogramas.push({
+          id: 'pic-' + Date.now(),
+          rotulo,
+          imagemUrl,
+          textoDescritivo,
+          personalizado: Boolean(imagemUrl),
+          categoria,
+          audioUrl: '',
+          textoAudio: rotulo,
+          prancha,
+          pranchas: prancha,
+          alunosVinculados: '',
+          ativa,
+          ordem: STATE.pictogramas.length + 1,
+          usos: 0,
+          ultimoUso: ''
+        });
+        closeModal();
+        renderAll();
+        showToast(`Pictograma "${rotulo}" cadastrado!`);
+
+        try {
+          await fetch(API_BASE + '/api/pictograma', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rotulo, imagemUrl, textoDescritivo, categoria, prancha, ativa })
+          });
+          await syncData(false);
+        } catch (e) {}
+      }
+    }
+  ]);
+}
+
+// ============================================================================
+// TELA 6 & 7: HISTÓRICO E RELATÓRIO PEDAGÓGICO
+// ============================================================================
+function setHistPeriod(id) {
+  document.querySelectorAll('.hist-period-btn').forEach(b => {
+    b.style.background = '';
+    b.style.borderColor = '';
+    b.style.color = '';
+  });
+  const activeBtn = document.getElementById('period-' + id);
+  if (activeBtn) {
+    activeBtn.style.background = 'var(--teal-l)';
+    activeBtn.style.borderColor = 'var(--teal-m)';
+    activeBtn.style.color = 'var(--teal-d)';
+  }
+  renderHistorico();
+}
+
+function renderHistorico() {
+  const selector = document.getElementById('hist-student-selector');
+  if (!selector) return;
+
+  if (!selectedStudentForHist && STATE.alunos.length) {
+    selectedStudentForHist = STATE.alunos[0];
+  } else if (STATE.alunos.length === 0) {
+    selectedStudentForHist = null;
+  }
+
+  selector.innerHTML = '';
+  if (STATE.alunos.length === 0) {
+    selector.innerHTML = `<span style="font-size:11px;color:var(--text3);font-weight:600">Nenhum aluno cadastrado</span>`;
+  } else {
+    STATE.alunos.forEach(a => {
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (selectedStudentForHist?.nome === a.nome ? ' sel' : '');
+      chip.textContent = a.nome;
+      chip.onclick = () => {
+        selectedStudentForHist = a;
+        renderHistorico();
+        renderRelatorio();
+      };
+      selector.appendChild(chip);
+    });
+  }
+
+  const aluno = selectedStudentForHist;
+  document.getElementById('hist-topbar-title').textContent = aluno ? `Histórico — ${aluno.nome}` : 'Histórico';
+
+  const usedPics = STATE.pictogramas.filter(s => (s.usos || 0) > 0);
+  const sortedPics = [...usedPics].sort((a, b) => (b.usos || 0) - (a.usos || 0));
+  const topPics = sortedPics.slice(0, 5);
+  const catsUnicas = [...new Set(usedPics.map(s => s.categoria).filter(Boolean))];
+  const totalInteracoes = aluno ? (aluno.interacoes || 0) : 0;
+
+  document.getElementById('hist-stat-total').textContent = totalInteracoes;
+  document.getElementById('hist-stat-unicos').textContent = usedPics.length;
+  document.getElementById('hist-stat-cats').textContent = catsUnicas.length;
+
+  const lblTotal = document.getElementById('hist-stat-total-lbl');
+  const lblUnicos = document.getElementById('hist-stat-unicos-lbl');
+  const lblCats = document.getElementById('hist-stat-cats-lbl');
+  if (lblTotal) lblTotal.textContent = totalInteracoes === 1 ? 'Interação' : 'Interações';
+  if (lblUnicos) lblUnicos.textContent = usedPics.length === 1 ? 'Pictograma único' : 'Pictogramas únicos';
+  if (lblCats) lblCats.textContent = catsUnicas.length === 1 ? 'Categoria' : 'Categorias';
+
+  const chart = document.getElementById('hist-chart-container');
+  chart.innerHTML = '';
+  if (topPics.length === 0) {
+    chart.innerHTML = `<div class="empty-box" style="margin:4px 0">Nenhum uso contabilizado para o gráfico ainda.</div>`;
+  } else {
+    const maxVal = Math.max(1, topPics[0]?.usos || 1);
+    const barColors = ['var(--teal)', 'var(--blue)', 'var(--coral)', 'var(--rose)', 'var(--violet)'];
+    topPics.forEach((p, idx) => {
+      const val = p.usos || 0;
+      const pct = Math.min(100, Math.round((val / maxVal) * 100));
+      chart.innerHTML += `
+        <div class="crow">
+          <span class="clbl">${p.rotulo}</span>
+          <div class="cbg"><div class="cfill" style="width:${pct}%;background:${barColors[idx % barColors.length]}"></div></div>
+          <span class="cval">${val}</span>
+        </div>
+      `;
+    });
+  }
+
+  const recentContainer = document.getElementById('hist-recent-container');
+  recentContainer.innerHTML = '';
+  const registros = (aluno?.historico || '').split(';').filter(Boolean);
+  if (registros.length === 0) {
+    recentContainer.innerHTML = `<div class="empty-box">Nenhuma interação registrada.</div>`;
+  } else {
+    registros.slice(0, 6).forEach(reg => {
+      const [hora, rotulo, catName, pranchaName] = reg.split('|');
+      recentContainer.innerHTML += `
+        <div class="lr">
+          <div class="ri" style="background:var(--teal-l)"><i class="ti ti-message-2" style="color:var(--teal)"></i></div>
+          <div class="rt">
+            <div class="rt-t">${rotulo || 'Pictograma'}</div>
+            <div class="rt-s">${hora || 'Hoje'} · Prancha: ${pranchaName || (aluno ? aluno.prancha : '')}</div>
+          </div>
+          <span class="badge bg-teal">${catName || 'CSA'}</span>
+        </div>
+      `;
+    });
+  }
+}
+
+function renderRelatorio() {
+  const aluno = selectedStudentForHist || STATE.alunos[0] || null;
+  if (!aluno) {
+    document.getElementById('rel-aluno-nome').textContent = 'Nenhum aluno cadastrado';
+    document.getElementById('rel-aluno-sub').textContent = 'Cadastre um aluno para gerar o relatório';
+    document.getElementById('rel-data').textContent = `Período: ${new Date().toLocaleDateString('pt-BR')}`;
+    document.getElementById('rel-val-turma').textContent = '-';
+    document.getElementById('rel-val-lgpd').textContent = '-';
+    document.getElementById('rel-val-interacoes').textContent = '0';
+    document.getElementById('rel-val-simbolos').textContent = plural(STATE.pictogramas.length, 'pictograma', 'pictogramas');
+    document.getElementById('rel-val-prancha').textContent = 'Nenhuma';
+    return;
+  }
+  document.getElementById('rel-aluno-nome').textContent = aluno.nome;
+  document.getElementById('rel-aluno-sub').textContent = `Turma ${aluno.turma} · ${aluno.perfil} · Professor: ${currentUser?.nome || 'Professor'}`;
+  document.getElementById('rel-data').textContent = `Período: ${new Date().toLocaleDateString('pt-BR')} (hoje)`;
+  document.getElementById('rel-val-turma').textContent = `Turma ${aluno.turma}`;
+  document.getElementById('rel-val-lgpd').textContent = aluno.lgpd ? 'Assinado' : 'Pendente';
+  document.getElementById('rel-val-interacoes').textContent = aluno.interacoes || 0;
+  document.getElementById('rel-val-simbolos').textContent = plural(STATE.pictogramas.length, 'pictograma', 'pictogramas');
+  document.getElementById('rel-val-prancha').textContent = aluno.prancha || 'Nenhuma';
+}
+
+function exportReportCSV() {
+  const aluno = selectedStudentForHist || STATE.alunos[0];
+  if (!aluno) {
+    showToast('Cadastre um aluno antes de exportar o relatório.');
+    return;
+  }
+  const obs = document.getElementById('rel-obs')?.value || 'Sem observações adicionais.';
+  const rows = [
+    ['Relatorio Pedagogico CSA'],
+    ['Aluno', aluno.nome],
+    ['Turma', aluno.turma],
+    ['Perfil', aluno.perfil],
+    ['Status LGPD', aluno.lgpd ? 'Assinado' : 'Pendente'],
+    ['Prancha Ativa', aluno.prancha],
+    ['Interacoes Hoje', String(aluno.interacoes || 0)],
+    ['Observacoes do Professor', obs.replace(/\n/g, ' ')],
+    [],
+    ['Pictograma', 'Texto Descritivo', 'Categoria', 'Prancha', 'Total de Usos', 'Ultimo Uso']
+  ];
+  STATE.pictogramas.forEach(p => {
+    rows.push([p.rotulo, p.textoDescritivo || p.rotulo, p.categoria, p.prancha, String(p.usos || 0), p.ultimoUso || '']);
+  });
+
+  const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `relatorio_csa_${aluno.nome.toLowerCase().replace(/\s+/g, '_')}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Arquivo CSV exportado com sucesso!');
+}
+
+// ============================================================================
+// TELA 8: EXPORTAR PRANCHA EM PDF
+// ============================================================================
+function renderExportar() {
+  const radiosContainer = document.getElementById('export-boards-radios');
+  if (!radiosContainer) return;
+
+  const boardsMap = getAllBoardsMap();
+  const boardNames = Object.keys(boardsMap);
+  if (!boardNames.includes(selectedExportBoard)) {
+    selectedExportBoard = boardNames[0] || '';
+  }
+
+  radiosContainer.innerHTML = '';
+  if (boardNames.length === 0) {
+    radiosContainer.innerHTML = `<div class="empty-box">Nenhuma prancha disponível para exportação.</div>`;
+    renderExportPreview([]);
+    return;
+  }
+
+  boardNames.forEach(bName => {
+    const count = boardsMap[bName].length;
+    const lbl = document.createElement('label');
+    lbl.className = 'lr';
+    lbl.style.cursor = 'pointer';
+    lbl.innerHTML = `
+      <input type="radio" name="pr" ${bName === selectedExportBoard ? 'checked' : ''} style="accent-color:var(--teal);width:16px;height:16px">
+      <div class="rt" style="margin-left:4px">
+        <div class="rt-t">${bName}</div>
+        <div class="rt-s">${plural(count, 'pictograma', 'pictogramas')}</div>
+      </div>
+      <span class="badge ${count > 0 ? 'bg-teal' : 'bg-rose'}">${count > 0 ? 'Pronta' : 'Vazia'}</span>
+    `;
+    lbl.querySelector('input').onchange = () => {
+      selectedExportBoard = bName;
+      renderExportPreview(boardsMap[bName] || []);
+    };
+    radiosContainer.appendChild(lbl);
+  });
+
+  renderExportPreview(boardsMap[selectedExportBoard] || []);
+}
+
+function renderExportPreview(pics) {
+  document.getElementById('pdf-board-name').textContent = selectedExportBoard || 'Nenhuma';
+  document.getElementById('pdf-sym-count').textContent = plural(pics.length, 'pictograma', 'pictogramas');
+  const grid = document.getElementById('pdf-preview-grid');
+  if (pics.length === 0) {
+    grid.style.gridTemplateColumns = '1fr';
+    grid.innerHTML = `<div style="padding:12px;text-align:center;font-size:11px;color:var(--text3);font-weight:600">Sem pictogramas para pré-visualizar.</div>`;
+    return;
+  }
+  grid.style.gridTemplateColumns = `repeat(${pdfCols}, 1fr)`;
+  grid.innerHTML = pics.map(p => `
+    <div class="pdfsym">
+      ${renderPictogramaVisual(p, 'pdf')}
+      <p>${p.rotulo}</p>
+    </div>
+  `).join('');
+}
+
+function togglePdfSize() {
+  pdfLandscape = !pdfLandscape;
+  document.getElementById('pdf-size-label').textContent = pdfLandscape ? 'A4 · Paisagem' : 'A4 · Retrato';
+  showToast(`Formato alterado para ${pdfLandscape ? 'A4 Paisagem' : 'A4 Retrato'}`);
+}
+
+function togglePdfCols() {
+  pdfCols = pdfCols === 4 ? 3 : (pdfCols === 3 ? 2 : 4);
+  document.getElementById('pdf-cols-label').textContent = `${pdfCols} por linha`;
+  renderExportar();
+}
+
+// ============================================================================
+// MODAIS AUXILIARES
+// ============================================================================
+function openModal(title, bodyHtml, buttons) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const foot = document.getElementById('modal-foot');
+  foot.innerHTML = '';
+  (buttons || []).forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = b.ghost ? 'ghost' : 'btn';
+    if (!b.ghost) {
+      btn.style.width = 'auto';
+      btn.style.margin = '0';
+      btn.style.padding = '0 16px';
+      btn.style.height = '36px';
+      btn.style.fontSize = '12px';
+    }
+    btn.textContent = b.label;
+    btn.onclick = b.onClick;
+    foot.appendChild(btn);
+  });
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+function openForgotModal() {
+  openModal('Recuperação de Acesso', `
+    <div class="alert al-blue">
+      <i class="ti ti-info-circle"></i>
+      <span>As credenciais são gerenciadas pela Secretaria Escolar.</span>
+    </div>
+    <div style="padding:6px 14px 12px;font-size:12px;color:var(--text2);line-height:1.5">
+      Selecione sua conta na tela inicial e informe sua senha pessoal cadastrada no banco de dados.
+    </div>
+  `, [{ label: 'Entendi', onClick: closeModal }]);
+}
+
+function openPerfilModal() {
+  if (!currentUser) return;
+  openModal('Meu Perfil', `
+    <div style="padding:4px 14px 12px;display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+      <div><strong>Nome:</strong> ${currentUser.nome}</div>
+      <div><strong>Turma:</strong> ${currentUser.turma}</div>
+      <div><strong>Nível Cognitivo / Perfil:</strong> ${currentUser.perfil || 'TEA'}</div>
+      <div><strong>Prancha do Dia:</strong> ${currentUser.prancha || 'Nenhuma'}</div>
+      <div><strong>Tamanho dos Cartões:</strong> ${currentUser.tamanhoCartao || 'Médio'}</div>
+      <div><strong>Modo de Voz:</strong> ${currentUser.modoVoz !== false ? 'Ativado' : 'Desativado'}</div>
+      <div><strong>Interações hoje:</strong> ${currentUser.interacoes || 0}</div>
+    </div>
+  `, [{ label: 'Fechar', onClick: closeModal }]);
+}
+
+function openConfigModal() {
+  openModal('Modelagem de Classes de Projeto (Java POO)', `
+    <div class="alert al-teal">
+      <i class="ti ti-hierarchy-2"></i>
+      <span>Arquitetura alinhada à Figura 1 — Diagrama de Classes de Projeto.</span>
+    </div>
+    <div style="padding:4px 14px 12px;font-size:12px;color:var(--text2);line-height:1.6">
+      <p>• <strong>Hierarquia de Usuários:</strong> <code>Usuario</code> (abstrata) + enum <code>StatusUsuario</code> &rarr; <code>Aluno</code> e <code>Administrador</code>.</p>
+      <p>• <strong>Domínio Legal:</strong> <code>ResponsavelLegal</code> e <code>TermosDeUso</code>.</p>
+      <p>• <strong>Comunicação e Pranchas:</strong> <code>Prancha</code>, <code>ItemPrancha</code>, <code>Pictograma</code>, <code>Categoria</code>, <code>Audio</code>, <code>Arquivo</code> e <code>Interacao</code>.</p>
+    </div>
+  `, [{ label: 'Fechar', onClick: closeModal }]);
+}
+
+// ============================================================================
+// TELA 9: PAINEL DAS 20 CONSULTAS SQL (MYSQL)
+// ============================================================================
+let MYSQL_QUERIES_DATA = [];
+
+let sqlCatFilter = 'todas';
+let sqlSelectedQueryId = 'todas';
+
+async function carregarConsultasMySql(notify = false) {
+  const label = document.getElementById('mysql-status-label');
+  try {
+    const res = await fetch(API_BASE + '/api/mysql/queries');
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.consultas)) {
+      MYSQL_QUERIES_DATA = data.consultas;
+      if (label) label.textContent = data.modoConexao || 'MySQL Sincronizado (csa_db)';
+      if (notify) showToast('20 consultas SQL executadas com sucesso!');
+    }
+  } catch (e) {
+    if (label) label.textContent = 'Servidor offline (inicie o MainServer na porta 8090)';
+  }
+  popularSelectConsultas();
+  renderConsultasMySql();
+}
+
+function popularSelectConsultas() {
+  const select = document.getElementById('sql-query-select');
+  if (!select) return;
+  const filtradas = MYSQL_QUERIES_DATA.filter(q => sqlCatFilter === 'todas' || q.categoria === sqlCatFilter);
+  const textoQtd = filtradas.length === 1 ? 'Exibir 1 consulta' : `Exibir todas as ${filtradas.length} consultas`;
+  select.innerHTML = `<option value="todas">${textoQtd} (${sqlCatFilter === 'todas' ? 'Todas as categorias' : sqlCatFilter})</option>`;
+  filtradas.forEach(q => {
+    const opt = document.createElement('option');
+    opt.value = String(q.id);
+    opt.selected = String(q.id) === String(sqlSelectedQueryId);
+    opt.textContent = q.titulo;
+    select.appendChild(opt);
+  });
+}
+
+function filtrarCategoriaSql(el, categoria) {
+  sqlCatFilter = categoria;
+  sqlSelectedQueryId = 'todas';
+  document.querySelectorAll('#sql-catbar .chip').forEach(c => c.classList.remove('sel'));
+  if (el) el.classList.add('sel');
+  popularSelectConsultas();
+  renderConsultasMySql();
+}
+
+function selecionarConsultaIndividual(val) {
+  sqlSelectedQueryId = val;
+  renderConsultasMySql();
+}
+
+function copiarSql(id) {
+  const q = MYSQL_QUERIES_DATA.find(x => x.id === id);
+  if (!q) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(q.sql);
+  }
+  showToast(`SQL da Consulta #${id} copiado!`);
+}
+
+async function executarConsultaUnica(id) {
+  try {
+    const res = await fetch(API_BASE + '/api/mysql/query?id=' + id);
+    const data = await res.json();
+    if (data && data.ok && data.consulta) {
+      const idx = MYSQL_QUERIES_DATA.findIndex(x => x.id === id);
+      if (idx > -1) MYSQL_QUERIES_DATA[idx] = data.consulta;
+      renderConsultasMySql();
+    }
+  } catch (e) {}
+  showToast(`Consulta #${id} executada!`);
+}
+
+function renderConsultasMySql() {
+  const container = document.getElementById('sql-queries-container');
+  if (!container) return;
+  let list = MYSQL_QUERIES_DATA.filter(q => sqlCatFilter === 'todas' || q.categoria === sqlCatFilter);
+  if (sqlSelectedQueryId !== 'todas') {
+    list = list.filter(q => String(q.id) === String(sqlSelectedQueryId));
+  }
+
+  container.innerHTML = list.map(q => {
+    const ths = (q.colunas || []).map(c => `<th>${c}</th>`).join('');
+    const trs = (q.linhas || []).map(r => `<tr>${r.map(val => `<td>${val === 'NULL' ? '<span style="color:var(--rose);font-style:italic">NULL</span>' : val}</td>`).join('')}</tr>`).join('');
+    const qtdLinhas = (q.linhas || []).length;
+    const textoRegistros = qtdLinhas === 1 ? '1 registro retornado' : `${qtdLinhas} registros retornados`;
+    return `
+      <div class="sql-card">
+        <div class="sql-card-head">
+          <div class="sql-card-title">
+            <span class="badge bg-teal">#${q.id}</span>
+            <span>${q.titulo}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="badge bg-blue">${q.categoria}</span>
+            <button class="ghost" style="padding:4px 9px;font-size:11px" onclick="copiarSql(${q.id})"><i class="ti ti-copy"></i> Copiar SQL</button>
+            <button class="ghost" style="padding:4px 9px;font-size:11px;color:var(--teal-d);border-color:var(--teal-m)" onclick="executarConsultaUnica(${q.id})"><i class="ti ti-player-play"></i> Executar</button>
+          </div>
+        </div>
+        <div class="sql-code-box">${q.sql}</div>
+        <div style="padding:7px 14px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10.5px;font-weight:800;color:var(--text3);display:flex;justify-content:space-between">
+          <span>RESULTADO DA CONSULTA (${textoRegistros})</span>
+          <span>Colunas: ${(q.colunas || []).join(', ')}</span>
+        </div>
+        <div class="sql-table-wrap">
+          <table class="sql-table">
+            <thead><tr>${ths}</tr></thead>
+            <tbody>${trs || `<tr><td colspan="${(q.colunas || []).length || 1}" style="text-align:center;padding:12px">Nenhum registro encontrado</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('login-senha').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+renderAll();
+syncData(false);
+carregarConsultasMySql(false);
+</script>
+</body>
+</html>

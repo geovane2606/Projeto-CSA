@@ -1,0 +1,32 @@
+1º FORMA NORMAL 1FN
+regra: todos os atributos devem conter apenas valores atômicos(indivisiveis), sem listas multivaloradas ou repetidas na mesma célula
+ Sessao_Interacao_Completa(id_sessao(PK),Id_pictograma(PK),times_toque(PK), nome_pictograma, URL_pict, idCATEGORIA, nome_categoria, idAluno, nome_aluno,idPrancha, nome_prancha, tipo_toque, toque_com_audio, tempo_resposta
+ Cadastro_Aluno_Escolar_Termos_(id_aluno(PK),id_responsavel(PK),nome_aluno,matricula,NivelCognitivo, idTurma, Ano_letivo, Turno, Id_professor, matricula_prof,CNPJ_Inst, Nome_instituição, nome_parente, Grau_parentesco, telefone, aceite,dataAceite, VersaoTermos)
+
+2º FORMA NORMAL 2FN
+regra: Eliminar todas as Dependencias Funcionais Parciais(todo atributo não-chave deve depender da chave primária inteira)
+
+Aluno(Id_aluno(PK), nome_aluno, matricula_aluno, NivelCognitivo, idTurma, Ano_letivo, Turno, idProfessor, matricula_professor, funcao,cargo,idInstituicao, Nome_instituição, Minicipio
+Responsavel(Id_responsavel(PK), nome_parente, Grau_parentesco, telefone, email)
+termos(Id_termo(PK), idResponsavel(FK), idAluno(FK), aceite, dataAceite,VersaoTermos)
+pictograma(Id_pictograma(PK), nome_pictograma, descricao_pictograma, URL_pict,DataCadastro, idCategoria, nome_categoria, URL_icone, idPrancha)
+Prancha(Id_prancha(PK), nome_prancha,descricao, Status_Prancha)
+sessao(Id_sessao(PK),Id_aluno(FK),idPrancha(FK), Data_hora_inicio, Data_hora_fim
+Historico_interacoes(Id_interacao(PK),idSessao(FK),idPictograma(FK),  tipo_toque, times_toque, tempo_resposta, toque_audio)
+
+
+3º FORMA NORMAL 3FN
+regra: Estar na 2FN + Nenhuma coluna não-chave pode depender transitivamente de outra coluna não-chave(Zero redundância).
+Instituição(CNPJ(PK),nome_instituicao,municipio)
+Professor (id_prof(PK), matricula_prof, funcao, cargo, idInstituição(FK))
+Turma(Id_turma(PK), ano_letivo, Turno, idProfessor(FK), idInstituicao(FK))
+Aluno(id_aluno(PK), nome, matricula, NivelCognitivo, idTurma(FK))
+Responsavel(id_Resp(PK),nome_parente, Grau_parentesco, telefone, email)
+termos(Id_termo(PK), idResponsavel(FK), idAluno(FK), aceite, dataAceite,VersaoTermos)
+Prancha(Id_prancha(PK), nome_prancha,descricao, Status_Prancha)
+Categoria(id_categoria(PK), nome_categoria, URL_icone, idPranchas(FK))
+Pictograma(Id_pictograma(PK), nome_pictograma, descricao_pictograma, URL_pict,DataCadastro, idCategoria(FK))
+sessao(Id_sessao(PK),Id_aluno(FK),idPrancha(FK), Data_hora_inicio, Data_hora_fim)
+Historico_interacoes(Id_interacao(PK),idSessao(FK),Id_pictograma(FK)tipo_toque, audio, time_toque, tempo_resposta)
+Interacao(id_interacao(PK), idProfessor(FK),id_Pictograma(FK)idPranchas(FK), dispositivo, dataHora)
+

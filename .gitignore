@@ -1,0 +1,20 @@
+# Credenciais locais (NUNCA subir para o GitHub)
+.env
+
+# Arquivos compilados Java
+bin/
+*.class
+
+# JDK local embutido (excede limite de tamanho do GitHub)
+database/oracleJdk-27/
+
+# Backups duplicados e pastas temporárias locais
+BackupDatabase-CSA (3)/
+Nova pasta/
+
+# Arquivos de sistema / IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml

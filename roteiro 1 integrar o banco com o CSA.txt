@@ -1,0 +1,86 @@
+================================================================================
+ROTEIRO 1 — INTEGRAR O BANCO COM O CSA (CONEXÃO JAVA DESKTOP COM MYSQL)
+================================================================================
+
+Para estudar e explicar na apresentação sem erro, pense que a conexão funciona
+como uma ponte dividida em 2 arquivos:
+
+1. CsaDesktopApp.java (src/br/edu/csa/ui/CsaDesktopApp.java) — A Tela:
+   Só cuida do visual (botões, caixas de texto, abas e tabelas).
+   Não tem nenhum código SQL escrito aqui.
+
+2. JdbcCrudDashboardDao.java (src/br/edu/csa/repository/JdbcCrudDashboardDao.java) — O Mensageiro (DAO):
+   É quem pega os dados que você digitou na tela, traduz para SQL e envia para
+   o MySQL usando JDBC (Java Database Connectivity).
+
+--------------------------------------------------------------------------------
+OS 4 PASSOS DE COMO O JAVA CONVERSA COM O MYSQL
+--------------------------------------------------------------------------------
+
+1º PASSO: Configurar o endereço e a senha do banco
+Lá no construtor do JdbcCrudDashboardDao.java (linhas 128 a 136), o Java lê o
+arquivo .env e guarda 3 informações essenciais:
+  - URL (jdbcUrl): jdbc:mysql://localhost:3306/csa_db
+    (diz que o banco é MySQL, está no seu computador localhost, na porta 3306,
+    e o banco se chama csa_db).
+  - Usuário (dbUser): root
+  - Senha (dbPassword): a sua senha do MySQL.
+  - E carrega o Driver do MySQL: Class.forName("com.mysql.cj.jdbc.Driver"),
+    que é o arquivo .jar que fica na pasta lib/ do projeto.
+
+--------------------------------------------------------------------------------
+
+2º PASSO: Abrir a porta de conexão (getConnection)
+Sempre que você clica em um botão na tela, o Java chama o método getConnection()
+(linhas 176 a 182 do JdbcCrudDashboardDao.java):
+
+    Connection conn = DriverManager.getConnection(jdbcUrl, dbUser, dbPassword);
+
+Esse comando abre o "túnel" ao vivo entre o seu programa Java e o MySQL.
+
+--------------------------------------------------------------------------------
+
+3º PASSO: Montar o SQL com segurança (PreparedStatement)
+Em vez de juntar variáveis direto no texto do SQL (o que seria inseguro), o
+código usa PreparedStatement com pontos de interrogação (?).
+
+Exemplo no método excluirAluno (linhas 555 a 565 do JdbcCrudDashboardDao.java):
+
+    String sql = "DELETE FROM Aluno WHERE Id_aluno = ?;";
+
+    try (Connection conn = getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setInt(1, idAluno); // Coloca o ID do aluno no lugar do 1º (?)
+        ps.executeUpdate();    // Manda o MySQL executar!
+    }
+
+DICA DE OURO PARA FALAR PRA PROFESSORA:
+"Usamos PreparedStatement com parâmetros (?) para evitar ataques de SQL Injection
+e garantir que o MySQL trate os tipos de dados (INT, BIGINT, VARCHAR) corretamente."
+
+--------------------------------------------------------------------------------
+
+4º PASSO: A diferença entre executeQuery() e executeUpdate()
+No JDBC existem dois comandos para rodar o SQL no MySQL:
+
+  - ps.executeUpdate() -> usado quando você MODIFICA o banco
+    (INSERT, UPDATE ou DELETE).
+
+  - ps.executeQuery()  -> usado quando você CONSULTA o banco (SELECT).
+    Ele devolve uma tabela chamada ResultSet (rs), e o Java usa um laço
+    while (rs.next()) para ler linha por linha do MySQL e colocar na tabela
+    da tela (como em listarAlunos(), nas linhas 462 a 488).
+
+--------------------------------------------------------------------------------
+RESUMO DO CAMINHO COMPLETO (QUANDO VOCÊ CLICA EM "CADASTRAR ALUNO")
+--------------------------------------------------------------------------------
+
+1. Você preenche o nome e a matrícula na tela e clica no botão "Cadastrar".
+2. O botão chama acaoInserirAluno() no CsaDesktopApp.java (linha 624), que lê o
+   que está escrito nas caixinhas de texto (txtAlunoNome.getText()).
+3. A tela chama dao.inserirAluno(...) lá no JdbcCrudDashboardDao.java (linha 493).
+4. O dao abre a conexão com o MySQL, preenche os (?) do comando
+   INSERT INTO Aluno (...) VALUES (?, ?, ...) e roda ps.executeUpdate().
+5. Por fim, a tela chama recarregarTudo() (linha 1060 do CsaDesktopApp.java),
+   que faz um novo SELECT no MySQL e já atualiza a tabela e o gráfico do
+   Dashboard na mesma hora!
