@@ -2,7 +2,7 @@
 
 Sistema desenvolvido para o apoio pedagógico de estudantes não verbais na educação inclusiva (como alunos com Transtorno do Espectro Autista, paralisia cerebral ou deficiências neuromotoras), substituindo cartões físicos por pranchas digitais interativas com pictogramas do acervo público **ARASAAC** e síntese de voz (*Text-to-Speech* — TTS).
 
-Projeto interdisciplinar desenvolvido no curso de **Ciência da Computação** da **Universidade do Estado do Rio Grande do Norte (UERN)** — Campus Avançado de Natal (2026), integrando as disciplinas de **Programação Orientada a Objetos (POO)**, **Banco de Dados (BD)** e **Engenharia de Software**.
+Projeto interdisciplinar desenvolvido no curso de **Ciência da Computação** da **Universidade do Estado do Rio Grande do Norte (UERN)** — Campus Avançado de Natal (2026), integrando as disciplinas de **Programação Orientada a Objetos (POO)**, **Banco de Dados (BD)** e **Análise e desenvolvimento de sistemas**.
 
 **Autores:** Geovane Guilherme e Sayan Bruno.
 
