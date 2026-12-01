@@ -654,6 +654,7 @@ let pdfCols = 4;
 
 function getCategoryIcon(categoria) {
   const c = (categoria || '').toLowerCase();
+  if (c.includes('comunica')) return 'ti-message-circle-2';
   if (c.includes('animal') || c.includes('animais')) return 'ti-paw';
   if (c.includes('vogais') || c.includes('consoantes') || c.includes('letras')) return 'ti-alphabet-latin';
   if (c.includes('número') || c.includes('numero')) return 'ti-numbers';
@@ -690,7 +691,7 @@ function getProfessorPranchas(filterByCurrentProfessor = true) {
   return STATE.pranchas;
 }
 
-// Retorna mapa { nomePrancha: [Pictograma, ...] } com todos os pictogramas do banco
+// Retorna mapa { nomePrancha: [Pictograma, ...] } com os pictogramas selecionados para cada prancha
 function getAllBoardsMap(filterByCurrentProfessor = true) {
   const map = {};
   const pranchasList = getProfessorPranchas(filterByCurrentProfessor);
@@ -698,10 +699,11 @@ function getAllBoardsMap(filterByCurrentProfessor = true) {
     if (!pr.nome || pr.nome === 'Nenhuma') return;
     const ids = Array.isArray(pr.pictogramaIds) ? pr.pictogramaIds : [];
     const pics = STATE.pictogramas.filter(p => {
-      const matchId = ids.some(idOrRot => String(idOrRot) === String(p.id) || String(idOrRot).toLowerCase() === (p.rotulo || '').toLowerCase());
+      if (ids.length > 0) {
+        return ids.some(idOrRot => String(idOrRot) === String(p.id) || String(idOrRot).toLowerCase() === (p.rotulo || '').toLowerCase());
+      }
       const rawBoards = (p.pranchas || p.prancha || '').split(';').map(x => x.trim().toLowerCase());
-      const matchBoard = rawBoards.includes(pr.nome.toLowerCase());
-      return matchId || matchBoard;
+      return rawBoards.includes(pr.nome.toLowerCase());
     });
     map[pr.nome] = pics;
   });
@@ -1776,8 +1778,7 @@ function openCriarPranchaModal(existingBoardName = '') {
     getPictogramasByBoard(existingBoardName).forEach(p => pickedPictogramaIds.add(p.id || p.rotulo));
     getBoardLinkedStudentsList(existingBoardName).forEach(nomeAl => pickedStudentNames.add(nomeAl));
   } else {
-    STATE.pictogramas.forEach(p => pickedPictogramaIds.add(p.id || p.rotulo));
-    // Ao criar uma nova prancha, nenhum aluno vem marcado por padrão (evita vincular todos os alunos acidentalmente)
+    // Ao criar uma nova prancha, começa sem pictogramas e sem alunos marcados para seleção manual precisa
   }
 
   const studentsHtml = STATE.alunos.length === 0
@@ -1825,10 +1826,9 @@ function openCriarPranchaModal(existingBoardName = '') {
         const profNome = currentUser?.nome || 'Professor';
         const turmaProf = currentUser?.turma || '3A';
 
-        // 1. Atualiza ou cria localmente em STATE.pranchas (isolado para o professor logado)
+        // 1. Atualiza ou cria localmente em STATE.pranchas (sem duplicar ao renomear)
         let prObj = STATE.pranchas.find(b =>
-          b.nome.toLowerCase() === (existingBoardName || nomePrancha).toLowerCase() &&
-          (!b.professorEmail || b.professorEmail.toLowerCase() === profEmail.toLowerCase())
+          b.nome.toLowerCase() === (existingBoardName || nomePrancha).toLowerCase()
         );
         if (prObj) {
           prObj.nome = nomePrancha;
@@ -1862,12 +1862,16 @@ function openCriarPranchaModal(existingBoardName = '') {
           }
         });
 
-        // 2. Vincula APENAS aos alunos marcados nos checkboxes (os demais alunos ficam intocados)
+        // 2. Vincula APENAS aos alunos marcados nos checkboxes (e limpa quem foi desmarcado desta prancha/nome antigo)
         STATE.alunos.forEach(a => {
           const foiMarcado = alunosEscolhidos.some(n => n.toLowerCase() === a.nome.toLowerCase() || n === a.id);
+          const usavaEstaPrancha = a.prancha && (
+            a.prancha.toLowerCase() === nomePrancha.toLowerCase() ||
+            (existingBoardName && a.prancha.toLowerCase() === existingBoardName.toLowerCase())
+          );
           if (foiMarcado) {
             a.prancha = nomePrancha;
-          } else if (a.prancha && a.prancha.toLowerCase() === nomePrancha.toLowerCase()) {
+          } else if (usavaEstaPrancha) {
             a.prancha = 'Nenhuma';
           }
         });
@@ -1884,6 +1888,7 @@ function openCriarPranchaModal(existingBoardName = '') {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              nomeAnterior: existingBoardName || '',
               nomePrancha,
               professorEmail: profEmail,
               professorNome: profNome,
@@ -1973,12 +1978,13 @@ function toggleSelectAllPics() {
 async function toggleBoardActive(boardName, ativar) {
   const turma = currentUser?.turma || '3A';
   const profEmail = currentUser?.email || '';
-  const novoNome = ativar ? boardName : 'Nenhuma';
+  const alunosAtuais = getBoardLinkedStudentsList(boardName);
 
   STATE.pranchas.forEach(pr => {
-    if (pr.nome.toLowerCase() === boardName.toLowerCase() &&
-        (!profEmail || !pr.professorEmail || pr.professorEmail.toLowerCase() === profEmail.toLowerCase())) {
+    if (pr.nome.toLowerCase() === boardName.toLowerCase()) {
       pr.ativa = ativar;
+      // Preserva explicitamente os alunos que estavam vinculados à prancha mesmo ao ficar inativa
+      pr.alunosVinculados = [...alunosAtuais];
     }
   });
   STATE.pictogramas.forEach(s => {
@@ -1987,12 +1993,9 @@ async function toggleBoardActive(boardName, ativar) {
       s.ativa = ativar;
     }
   });
-  if (currentUser && (ativar || currentUser.prancha === boardName)) {
-    currentUser.prancha = novoNome;
-  }
 
   renderAll();
-  showToast(ativar ? `Prancha "${boardName}" ativada!` : `Prancha "${boardName}" desativada.`);
+  showToast(ativar ? `Prancha "${boardName}" ativada!` : `Prancha "${boardName}" desativada (alunos preservados).`);
 
   try {
     await fetch(API_BASE + '/api/prancha/ativar', {
@@ -2005,6 +2008,14 @@ async function toggleBoardActive(boardName, ativar) {
 }
 
 function openNovoPictogramaModal(defaultBoard) {
+  const catsBase = [
+    'Comunicação', 'Conjunto de Letras', 'Vogais', 'Consoantes', 'Vogais Acentuadas',
+    'Sinais de Pontuação', 'Caracteres Especiais', 'Números', 'Cores', 'Frutas', 'Legumes', 'Animais'
+  ];
+  const catsBanco = STATE.pictogramas.map(p => p.categoria).filter(Boolean);
+  const todasCats = [...new Set([...catsBase, ...catsBanco])];
+  const catsOptionsHtml = todasCats.map(c => `<option value="${c}">${c}</option>`).join('');
+
   openModal('Cadastrar Pictograma no Banco', `
     <div class="fg">
       <label class="fl">Rótulo do Pictograma (Palavra falada)</label>
@@ -2021,17 +2032,7 @@ function openNovoPictogramaModal(defaultBoard) {
     <div class="fg">
       <label class="fl">Categoria</label>
       <select class="fi" id="new-pic-cat">
-        <option value="Conjunto de Letras">Conjunto de Letras</option>
-        <option value="Vogais">Vogais</option>
-        <option value="Consoantes">Consoantes</option>
-        <option value="Vogais Acentuadas">Vogais Acentuadas</option>
-        <option value="Sinais de Pontuação">Sinais de Pontuação</option>
-        <option value="Caracteres Especiais">Caracteres Especiais</option>
-        <option value="Números">Números</option>
-        <option value="Cores">Cores</option>
-        <option value="Frutas">Frutas</option>
-        <option value="Legumes">Legumes</option>
-        <option value="Animais">Animais</option>
+        ${catsOptionsHtml}
       </select>
     </div>
     <div class="fg">

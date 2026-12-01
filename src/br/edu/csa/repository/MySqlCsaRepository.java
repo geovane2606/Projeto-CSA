@@ -255,7 +255,7 @@ public class MySqlCsaRepository implements CsaRepository {
         String sql = "SELECT p.Id_pictograma, p.nome_pictograma, p.URL_pict, p.Descricao_pictograma, " +
                      "p.personalizado, COALESCE(c.nome_categoria, 'Geral') AS categoria, " +
                      "p.audio_url, p.texto_audio, " +
-                     "COALESCE(NULLIF(p.prancha_nome, ''), pr.nome_prancha, 'Aula de Ciências — Animais') AS prancha_resolvida, " +
+                     "COALESCE(NULLIF(p.prancha_nome, ''), pr.nome_prancha, '') AS prancha_resolvida, " +
                      "p.ativa, p.ordem, p.usos, p.ultimo_uso " +
                      "FROM Pictograma p " +
                      "LEFT JOIN CATEGORIA c ON p.idCATEGORIA = c.Id_categoria " +
@@ -404,18 +404,42 @@ public class MySqlCsaRepository implements CsaRepository {
             }
         }
         try (Connection conn = getConnection()) {
-            try (PreparedStatement ps = conn.prepareStatement("UPDATE Pranchas SET StatusPrancha = ? WHERE nome_prancha = ?")) {
+            // Preserva todos os alunos que já estavam vinculados (tanto em Pranchas.alunos_vinculados quanto em Aluno.prancha_ativa)
+            LinkedHashSet<String> alunosPreservados = new LinkedHashSet<>();
+            try (PreparedStatement psRead = conn.prepareStatement("SELECT alunos_vinculados FROM Pranchas WHERE nome_prancha = ?")) {
+                psRead.setString(1, nomePrancha);
+                try (ResultSet rs = psRead.executeQuery()) {
+                    if (rs.next()) {
+                        alunosPreservados.addAll(Prancha.parseDelimitedList(rs.getString("alunos_vinculados")));
+                    }
+                }
+            }
+            try (PreparedStatement psAl = conn.prepareStatement("SELECT nome FROM Aluno WHERE LOWER(prancha_ativa) = LOWER(?)")) {
+                psAl.setString(1, nomePrancha);
+                try (ResultSet rs = psAl.executeQuery()) {
+                    while (rs.next()) {
+                        String n = rs.getString("nome");
+                        if (n != null && !n.isBlank()) alunosPreservados.add(n.trim());
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE Pranchas SET StatusPrancha = ?, alunos_vinculados = ? WHERE nome_prancha = ?")) {
                 ps.setBoolean(1, ativa);
-                ps.setString(2, nomePrancha);
+                ps.setString(2, String.join(";", alunosPreservados));
+                ps.setString(3, nomePrancha);
                 ps.executeUpdate();
             }
             int idProf = buscarIdProfessorPorEmail(conn, professorEmail);
             int idPrancha = buscarIdPranchaPorNome(conn, nomePrancha);
-            try (PreparedStatement psInt = conn.prepareStatement(
-                    "INSERT INTO Interacao (idProfessor, idPranchas, dispositivo, dataHora) VALUES (?, ?, 'Navegador Web — Painel Docente', NOW())")) {
-                psInt.setInt(1, idProf);
-                psInt.setInt(2, idPrancha);
-                psInt.executeUpdate();
+            if (idProf > 0 && idPrancha > 0) {
+                try (PreparedStatement psInt = conn.prepareStatement(
+                        "INSERT INTO Interacao (idProfessor, idPranchas, dispositivo, dataHora) VALUES (?, ?, 'Navegador Web — Painel Docente', NOW())")) {
+                    psInt.setInt(1, idProf);
+                    psInt.setInt(2, idPrancha);
+                    psInt.executeUpdate();
+                }
             }
         } catch (SQLException ignored) {}
     }
@@ -423,14 +447,22 @@ public class MySqlCsaRepository implements CsaRepository {
     @Override
     public void criarPranchaComPictogramas(String nomePrancha, List<String> pictogramaIds, List<String> alunosVinculados,
                                            String professorEmail, String professorNome, String turma, boolean ativar) throws Exception {
+        criarPranchaComPictogramas("", nomePrancha, pictogramaIds, alunosVinculados, professorEmail, professorNome, turma, ativar);
+    }
+
+    @Override
+    public void criarPranchaComPictogramas(String nomeAnterior, String nomePrancha, List<String> pictogramaIds, List<String> alunosVinculados,
+                                           String professorEmail, String professorNome, String turma, boolean ativar) throws Exception {
+        String chaveBusca = (nomeAnterior != null && !nomeAnterior.isBlank()) ? nomeAnterior.trim() : nomePrancha.trim();
         Prancha existente = null;
         for (Prancha pr : memPranchas) {
-            if (pr.getNome().equalsIgnoreCase(nomePrancha)) {
+            if (pr.getNome().equalsIgnoreCase(chaveBusca) || pr.getNome().equalsIgnoreCase(nomePrancha)) {
                 existente = pr;
                 break;
             }
         }
         if (existente != null) {
+            existente.setNome(nomePrancha);
             existente.setPictogramaIds(new ArrayList<>(pictogramaIds));
             existente.setAlunosVinculados(new ArrayList<>(alunosVinculados));
             existente.setAtiva(ativar);
@@ -442,20 +474,79 @@ public class MySqlCsaRepository implements CsaRepository {
         try (Connection conn = getConnection()) {
             String alunosStr = String.join(";", alunosVinculados);
             String picsStr = String.join(";", pictogramaIds);
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO Pranchas (nome_prancha, descricao, StatusPrancha, professor_email, professor_nome, turma, alunos_vinculados, pictograma_ids, layout, data_criacao) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '4x3', CURRENT_DATE) " +
-                    "ON DUPLICATE KEY UPDATE StatusPrancha = VALUES(StatusPrancha), alunos_vinculados = VALUES(alunos_vinculados), pictograma_ids = VALUES(pictograma_ids)")) {
-                ps.setString(1, nomePrancha);
-                ps.setString(2, "Prancha pedagógica gerenciada por " + professorNome);
-                ps.setBoolean(3, ativar);
-                ps.setString(4, professorEmail);
-                ps.setString(5, professorNome);
-                ps.setString(6, turma);
-                ps.setString(7, alunosStr);
-                ps.setString(8, picsStr);
-                ps.executeUpdate();
+
+            boolean atualizouExistente = false;
+            if (nomeAnterior != null && !nomeAnterior.isBlank()) {
+                try (PreparedStatement psUp = conn.prepareStatement(
+                        "UPDATE Pranchas SET nome_prancha = ?, StatusPrancha = ?, alunos_vinculados = ?, pictograma_ids = ?, " +
+                        "professor_email = ?, professor_nome = ?, turma = ? WHERE nome_prancha = ?")) {
+                    psUp.setString(1, nomePrancha);
+                    psUp.setBoolean(2, ativar);
+                    psUp.setString(3, alunosStr);
+                    psUp.setString(4, picsStr);
+                    psUp.setString(5, professorEmail);
+                    psUp.setString(6, professorNome);
+                    psUp.setString(7, turma);
+                    psUp.setString(8, nomeAnterior.trim());
+                    atualizouExistente = psUp.executeUpdate() > 0;
+                }
             }
+
+            if (!atualizouExistente) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO Pranchas (nome_prancha, descricao, StatusPrancha, professor_email, professor_nome, turma, alunos_vinculados, pictograma_ids, layout, data_criacao) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '4x3', CURRENT_DATE) " +
+                        "ON DUPLICATE KEY UPDATE StatusPrancha = VALUES(StatusPrancha), alunos_vinculados = VALUES(alunos_vinculados), pictograma_ids = VALUES(pictograma_ids)")) {
+                    ps.setString(1, nomePrancha);
+                    ps.setString(2, "Prancha pedagógica gerenciada por " + professorNome);
+                    ps.setBoolean(3, ativar);
+                    ps.setString(4, professorEmail);
+                    ps.setString(5, professorNome);
+                    ps.setString(6, turma);
+                    ps.setString(7, alunosStr);
+                    ps.setString(8, picsStr);
+                    ps.executeUpdate();
+                }
+            }
+
+            // Remove os alunos escolhidos da coluna alunos_vinculados de outras pranchas
+            if (!alunosVinculados.isEmpty()) {
+                try (PreparedStatement psList = conn.prepareStatement("SELECT Id_prancha, nome_prancha, alunos_vinculados FROM Pranchas WHERE nome_prancha <> ?");
+                     PreparedStatement psFix = conn.prepareStatement("UPDATE Pranchas SET alunos_vinculados = ? WHERE Id_prancha = ?")) {
+                    psList.setString(1, nomePrancha);
+                    try (ResultSet rs = psList.executeQuery()) {
+                        while (rs.next()) {
+                            List<String> vinc = Prancha.parseDelimitedList(rs.getString("alunos_vinculados"));
+                            boolean mudou = vinc.removeIf(n -> alunosVinculados.stream().anyMatch(esc -> esc.equalsIgnoreCase(n)));
+                            if (mudou) {
+                                psFix.setString(1, String.join(";", vinc));
+                                psFix.setInt(2, rs.getInt("Id_prancha"));
+                                psFix.executeUpdate();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Limpa prancha_ativa dos alunos que estavam nesta prancha (nome anterior ou atual) e foram desmarcados
+            try (PreparedStatement psClear = conn.prepareStatement(
+                    "SELECT Id_aluno, nome FROM Aluno WHERE LOWER(prancha_ativa) = LOWER(?) OR LOWER(prancha_ativa) = LOWER(?)");
+                 PreparedStatement psSetNone = conn.prepareStatement("UPDATE Aluno SET prancha_ativa = 'Nenhuma' WHERE Id_aluno = ?")) {
+                psClear.setString(1, nomePrancha);
+                psClear.setString(2, chaveBusca);
+                try (ResultSet rs = psClear.executeQuery()) {
+                    while (rs.next()) {
+                        String nm = rs.getString("nome");
+                        boolean continua = alunosVinculados.stream().anyMatch(esc -> esc.equalsIgnoreCase(nm));
+                        if (!continua) {
+                            psSetNone.setInt(1, rs.getInt("Id_aluno"));
+                            psSetNone.executeUpdate();
+                        }
+                    }
+                }
+            }
+
+            // Vincula os alunos marcados à prancha atual
             for (String nomeAl : alunosVinculados) {
                 try (PreparedStatement psAl = conn.prepareStatement("UPDATE Aluno SET prancha_ativa = ? WHERE nome = ?")) {
                     psAl.setString(1, nomePrancha);
@@ -475,15 +566,56 @@ public class MySqlCsaRepository implements CsaRepository {
                 a.setModoVoz(modoVoz);
             }
         }
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(
-                 "UPDATE Aluno SET prancha_ativa = ?, tamanho_cartao = ?, modo_voz = ? WHERE Id_aluno = ? OR nome = ?")) {
-            ps.setString(1, pranchaDoDia);
-            ps.setString(2, tamanhoCartao);
-            ps.setBoolean(3, modoVoz);
-            ps.setInt(4, parseIdOrDefault(alunoId, -1));
-            ps.setString(5, alunoId);
-            ps.executeUpdate();
+        try (Connection conn = getConnection()) {
+            String nomeAlunoReal = alunoId;
+            try (PreparedStatement psFind = conn.prepareStatement("SELECT nome FROM Aluno WHERE Id_aluno = ? OR nome = ? LIMIT 1")) {
+                psFind.setInt(1, parseIdOrDefault(alunoId, -1));
+                psFind.setString(2, alunoId);
+                try (ResultSet rs = psFind.executeQuery()) {
+                    if (rs.next() && rs.getString("nome") != null) {
+                        nomeAlunoReal = rs.getString("nome");
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE Aluno SET prancha_ativa = ?, tamanho_cartao = ?, modo_voz = ? WHERE Id_aluno = ? OR nome = ?")) {
+                ps.setString(1, pranchaDoDia);
+                ps.setString(2, tamanhoCartao);
+                ps.setBoolean(3, modoVoz);
+                ps.setInt(4, parseIdOrDefault(alunoId, -1));
+                ps.setString(5, alunoId);
+                ps.executeUpdate();
+            }
+
+            // Sincroniza Pranchas.alunos_vinculados para preservar o vínculo mesmo quando a prancha ficar inativa
+            final String nomeAlFinal = nomeAlunoReal;
+            try (PreparedStatement psPr = conn.prepareStatement("SELECT Id_prancha, nome_prancha, alunos_vinculados FROM Pranchas");
+                 PreparedStatement psUp = conn.prepareStatement("UPDATE Pranchas SET alunos_vinculados = ? WHERE Id_prancha = ?")) {
+                try (ResultSet rs = psPr.executeQuery()) {
+                    while (rs.next()) {
+                        int idPr = rs.getInt("Id_prancha");
+                        String nmPr = rs.getString("nome_prancha");
+                        List<String> vinc = Prancha.parseDelimitedList(rs.getString("alunos_vinculados"));
+                        boolean eraDest = pranchaDoDia != null && !"Nenhuma".equalsIgnoreCase(pranchaDoDia)
+                                && nmPr != null && nmPr.equalsIgnoreCase(pranchaDoDia);
+                        boolean tinha = vinc.stream().anyMatch(n -> n.equalsIgnoreCase(nomeAlFinal));
+                        boolean mudou = false;
+                        if (eraDest && !tinha) {
+                            vinc.add(nomeAlFinal);
+                            mudou = true;
+                        } else if (!eraDest && tinha) {
+                            vinc.removeIf(n -> n.equalsIgnoreCase(nomeAlFinal));
+                            mudou = true;
+                        }
+                        if (mudou) {
+                            psUp.setString(1, String.join(";", vinc));
+                            psUp.setInt(2, idPr);
+                            psUp.executeUpdate();
+                        }
+                    }
+                }
+            }
         } catch (SQLException ignored) {}
     }
 

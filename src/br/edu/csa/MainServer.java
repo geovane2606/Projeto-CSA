@@ -141,6 +141,7 @@ public class MainServer {
                     return;
                 }
                 String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                String nomeAnterior = extrairCampo(body, "nomeAnterior");
                 String nomePrancha = extrairCampo(body, "nomePrancha");
                 String professorEmail = extrairCampo(body, "professorEmail");
                 String professorNome = extrairCampo(body, "professorNome");
@@ -155,7 +156,7 @@ public class MainServer {
                     }
                 }
 
-                repository.criarPranchaComPictogramas(nomePrancha, pictogramaIds, alunosVinculados, professorEmail, professorNome, turma, ativar);
+                repository.criarPranchaComPictogramas(nomeAnterior, nomePrancha, pictogramaIds, alunosVinculados, professorEmail, professorNome, turma, ativar);
                 sendJson(exchange, 200, "{\"ok\":true}");
             } catch (Exception e) {
                 tratarErroHttp(exchange, e);

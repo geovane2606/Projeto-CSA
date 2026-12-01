@@ -720,6 +720,7 @@ public class CsaDesktopApp extends JFrame {
 
         txtPicNome = criarCampoTexto(18);
         cbPicCategoria = new JComboBox<>(new String[]{
+                "Comunicação",
                 "Conjunto de Letras",
                 "Vogais",
                 "Consoantes",
@@ -883,10 +884,22 @@ public class CsaDesktopApp extends JFrame {
         }, "PicPreviewLoader").start();
     }
 
+    private String lerCategoriaDigitada() {
+        Object ed = cbPicCategoria.isEditable() && cbPicCategoria.getEditor() != null
+                ? cbPicCategoria.getEditor().getItem()
+                : null;
+        if (ed != null && !ed.toString().trim().isEmpty()) {
+            return ed.toString().trim();
+        }
+        return cbPicCategoria.getSelectedItem() != null
+                ? cbPicCategoria.getSelectedItem().toString().trim()
+                : "Necessidade";
+    }
+
     private void acaoInserirPictograma() {
         try {
             String nome = txtPicNome.getText().trim();
-            String cat = cbPicCategoria.getSelectedItem() != null ? cbPicCategoria.getSelectedItem().toString().trim() : "Necessidade";
+            String cat = lerCategoriaDigitada();
             String desc = txtPicDescricao.getText().trim();
             String audio = txtPicTextoAudio.getText().trim();
             String url = txtPicUrl.getText().trim();
@@ -912,7 +925,7 @@ public class CsaDesktopApp extends JFrame {
         try {
             int id = Integer.parseInt(picIdSelecionado.trim());
             String nome = txtPicNome.getText().trim();
-            String cat = cbPicCategoria.getSelectedItem() != null ? cbPicCategoria.getSelectedItem().toString().trim() : "Necessidade";
+            String cat = lerCategoriaDigitada();
             String desc = txtPicDescricao.getText().trim();
             String audio = txtPicTextoAudio.getText().trim();
             String url = txtPicUrl.getText().trim();
